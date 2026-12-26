@@ -1,0 +1,23 @@
+﻿VYWO  /  Videos You Want, Offline.
+
+01  Brand_Guidelines.pdf ile başla. Renkler JSON ve CSS olarak da hazır.
+02  Primary_Logo simgedir. Horizontal_White ve Slogan_Logo koyu zemine uygundur.
+    Açık zeminde Horizontal_Logo ve Slogan_Logo_Light kullan.
+03  Windows.ico yedi çözünürlük içerir.
+04  Eklenti için Icon_16, 32, 48 ve 128 PNG dosyalarını kullan.
+05  GitHub sosyal önizlemesi 1280 × 640 pikseldir. README örneğini depo köküne
+    taşırsan görsel yollarını ./05_GitHub/ ve ./06_UI_Design/ olarak güncelle.
+06  İki temadaki arayüzler statik tasarım örnekleridir.
+07  Site için favicon, yatay logo ve 1200 × 630 Open Graph görseli bulunur.
+
+SVG dosyalarında harfler vektör çizgilerine dönüştürüldü. Font kurulumu gerekmez.
+
+Yeni ekler
+05_GitHub/VYWO_Slogan.gif, README içinde döngüde oynar.
+06_UI_Design/Download_Flow.html dosyasını tüm paketi çıkardıktan sonra tarayıcıda aç.
+Üç ekran arasında geçebilir, tema ve medya profilini değiştirebilirsin.
+Kuyruk tek örnek işlem gösterir. Yeni seçim önceki örneğin yerini alır.
+06_UI_Design/Desktop_App.html ayrıntılı masaüstü arayüzünün etkileşimli prototipidir.
+Renkleri ve logoları paketin diğer klasörlerinden alır. Dosyayı tek başına taşıma.
+Örnek verilerle çalışır, dosya indirmez. Hata ve boş ekranları sağ alttaki Senaryolar
+düğmesinden açabilirsin.

@@ -1,0 +1,70 @@
+# Local audit and review records
+/BUGS.md
+/REVIEW.md
+/TEST_REPORT.md
+/TEKNIK_INCELEME.md
+/FIX_REPORT.md
+/VYWO_05_REVIEW.md
+
+# Local assistant files
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+.claude/
+.codex/
+
+# Dependencies
+node_modules/
+
+# Archives. Release packages are attached to GitHub Releases, not committed.
+VYWO.rar
+*.zip
+*.rar
+*.7z
+
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.spec
+*.egg-info/
+
+# Build and test output
+build/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.log
+
+# Downloaded media
+*.mp4
+*.mp3
+*.wav
+*.webm
+*.mkv
+*.m4a
+*.part
+
+# Secrets and personal settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+cookies*.txt
+
+# Temporary files
+*.tmp
+*.bak
+~$*
+
+# OS and IDE
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

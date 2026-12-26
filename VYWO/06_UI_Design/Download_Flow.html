@@ -1,0 +1,34 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VYWO • İndirme akışı</title>
+<style>
+*{box-sizing:border-box}body{--bg:#101014;--panel:#1a1a20;--line:#32323b;--text:#f8f9fc;--dim:#b2b2c1;--accent:#b69aff;--soft:#302646;color-scheme:dark;background:var(--bg);color:var(--text);font:15px Inter,Segoe UI,sans-serif;margin:auto;max-width:1240px}
+body.light{--bg:#f8f9fc;--panel:white;--line:#e1e3ea;--text:#101014;--dim:#595968;--accent:#6d28d9;--soft:#ede9fe;color-scheme:light}
+header,section,footer,.row{display:flex;gap:14px;align-items:center}header,footer{justify-content:space-between;padding:18px 28px;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:none;font-size:13px;color:var(--dim)}header b{font-size:24px;letter-spacing:-1px}img{width:42px}section{align-items:stretch;min-height:630px}nav{width:220px;padding:35px 18px;border-right:1px solid var(--line)}main{padding:48px 5%;flex:1;min-width:0}article{padding:28px;margin-top:28px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+button,input,select{padding:13px 17px;border:1px solid var(--line);border-radius:9px;font:inherit;color:inherit;background:var(--bg);min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--accent)}nav button{display:block;width:100%;text-align:left;border-color:transparent;margin:7px 0;color:var(--dim)}.current{background:var(--soft);color:var(--accent)}.go{background:#6d28d9;color:white;border:none}h1{font-size:34px;letter-spacing:-1px;margin:10px 0}h2{font-size:19px;margin:0 0 22px}p{color:var(--dim);line-height:1.6}small{color:var(--accent);letter-spacing:1.5px;font-weight:bold}input,.grow{flex:1}label{display:block;margin:16px 0;color:var(--dim)}select{margin-top:8px;width:100%}.art{width:110px;height:74px;border-radius:10px;background:linear-gradient(140deg,transparent 44%,#623aad 44% 62%,transparent 62%),linear-gradient(40deg,#362458 48%,#a887ff 48% 70%,#eadfff 70%)}progress{width:100%;accent-color:#8b5cf6;height:12px}a{color:var(--accent)}[hidden]{display:none!important}
+@media(max-width:760px){section{display:block;min-height:0}nav{width:100%;display:flex;padding:6px;border:none}nav button{padding:10px;text-align:center}main{padding:20px}article{padding:17px}.row,footer{flex-wrap:wrap}input{flex-basis:100%}.art{width:70px}header{padding:14px}}
+</style>
+<header><b class="row"><img src="../02_Logos/Primary_Logo.svg" alt="">VYWO</b><button id="theme">☀ Açık tema</button></header>
+<section><nav><button>01　Bağlantı</button><button>02　Kalite</button><button>03　Kuyruk</button></nav>
+<main><small>İNDİRME AKIŞI　 /　 ÖNİZLEME</small>
+<div class="page"><h1>Yeni indirme</h1><p>Bağlantıyı ekle, ardından görüntü veya ses kalitesini seç.</p>
+<article><h2>Medya bağlantısı</h2><form class="row"><input type="url" pattern="https?://.+" aria-label="Medya bağlantısı" required placeholder="https://…" value="https://example.org/alpler"><button class="go">Seçenekleri gör →</button></form><p>Bu taslakta tüm bağlantılar için aynı örnek video gösterilir.</p></article>
+<article><h2>Son kullanılan profil</h2><div class="row"><b class="grow" id="profile">MP4　 /　 1080p</b><button onclick="show(1)">Düzenle</button></div></article></div>
+<div class="page" hidden><h1>İndirme seçenekleri</h1><article><div class="row"><div class="art"></div><div><b>Alpler’de bir sabah</b><p>12:48　·　Örnek video</p></div></div>
+<div class="row"><label class="grow">Biçim<select id="fmt"><option>MP4</option><option>MP3</option></select></label><label class="grow">Kalite<select id="quality"></select></label></div>
+<p id="size"></p><p>Hedef klasör　 /　 İndirilenler › VYWO</p><div class="row"><button onclick="show(0)">Geri</button><button class="go grow" id="add">Kuyruğa ekle</button></div></article></div>
+<div class="page" hidden><h1>İndirme kuyruğu</h1><p>Örnek ilerleme ve hız değerleri</p><article id="job"><div class="row"><div class="art"></div><b class="grow" id="filename"></b><button id="pause">Duraklat</button></div><p id="status"></p><progress value="76" max="100" aria-label="İlerleme"></progress><p id="details"></p></article><p id="empty" hidden>Kuyruk boş.</p><div class="row" style="margin-top:24px"><button class="go" onclick="show(0)">+ Yeni indirme</button><button id="remove">Kuyruktan çıkar</button></div></div>
+</main></section><footer>Statik örnek verilerle çalışan tasarım prototipi. Dosya indirmez.<a href="../05_GitHub/VYWO_Slogan.gif">Logo animasyonu ↗</a></footer>
+<script>
+const $=id=>document.getElementById(id),nav=[...document.querySelectorAll('nav button')],pages=[...document.querySelectorAll('.page')];
+function show(i){pages.forEach((p,j)=>{p.hidden=i!==j;nav[j].classList.toggle('current',i===j)})}
+nav.forEach((b,i)=>b.onclick=()=>show(i));show(0);
+$('theme').onclick=()=>{$('theme').textContent=document.body.classList.toggle('light')?'☾ Koyu tema':'☀ Açık tema'};
+document.querySelector('form').onsubmit=e=>{e.preventDefault();show(1)};
+const sizes={'2160p':'1,24 GB','1080p':'320 MB','720p':'145 MB','320 kbps':'31 MB','192 kbps':'18 MB'};
+function update(){$('size').textContent='Tahmini boyut　≈ '+sizes[$('quality').value]}
+function formats(){let q=$('quality');q.replaceChildren();($('fmt').value==='MP4'?['1080p','2160p','720p']:['320 kbps','192 kbps']).forEach(x=>q.add(new Option(x,x)));update()}
+$('fmt').onchange=formats;$('quality').onchange=update;formats();
+let paused=false;function refresh(){$('pause').textContent=paused?'Sürdür':'Duraklat';$('status').textContent=paused?'Duraklatıldı　·　%76':'İndiriliyor　·　%76　·　12,4 MB/s'}
+function setJob(visible){$('job').hidden=$('remove').hidden=!visible;$('empty').hidden=visible}
+function add(){let f=$('fmt').value,q=$('quality').value;$('profile').textContent=f+'　 /　 '+q;$('filename').textContent='Alpler’de bir sabah.'+f.toLowerCase();$('details').textContent=q+'　·　'+sizes[q];paused=false;refresh();setJob(true)}
+add();$('add').onclick=()=>{add();show(2)};$('pause').onclick=()=>{paused=!paused;refresh()};$('remove').onclick=()=>setJob(false)
+</script></html>

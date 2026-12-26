@@ -1,0 +1,23 @@
+:root {
+  --vywo-purple: #8B5CF6;
+  --vywo-obsidian: #101014;
+  --vywo-graphite: #1A1A20;
+  --vywo-cloud: #F8F9FC;
+  --vywo-lavender: #A78BFA;
+  --vywo-deep: #6D28D9;
+  --vywo-bg: var(--vywo-cloud);
+  --vywo-surface: #fff;
+  --vywo-text: var(--vywo-obsidian);
+  --vywo-accent: var(--vywo-deep);
+  --vywo-action: var(--vywo-deep);
+  --vywo-on-action: #fff;
+  --vywo-radius: 10px;
+  --vywo-font: Inter, system-ui, sans-serif;
+  --vywo-mono: "JetBrains Mono", monospace;
+}
+[data-theme="dark"] {
+  --vywo-bg: var(--vywo-obsidian);
+  --vywo-surface: var(--vywo-graphite);
+  --vywo-text: var(--vywo-cloud);
+  --vywo-accent: var(--vywo-lavender);
+}
