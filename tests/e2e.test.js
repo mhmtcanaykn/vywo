@@ -1,4 +1,4 @@
-const { run, paste, ready, settle, ALP } = require('./lib');
+const { run, paste, alone, ready, settle, ALP } = require('./lib');
 const jobs = (t) => t.page.evaluate(() => window.vywo.engine.jobs.map((j) => [j.title, j.state, j.fmt, j.q]));
 const group = (name) => `[data-group=${name}]`;
 const cardOf = (name, title) => `${group(name)} li:has(h3:text-is("${title}"))`;
@@ -7,9 +7,11 @@ const acceptance = async (t) => {
   const { page } = t;
   t.eq(await t.focus(), 'link', 'açılışta odak');
   // Bağlantı ekle
+  // This state lasts 1.5 s, so the wait starts first: a busy computer must not miss it.
+  const checking = page.waitForSelector('#composer[data-now=checking] .checking');
+  checking.catch(() => {}); // reported below
   await paste(page, ALP);
-  await page.waitForSelector('#composer[data-now=checking]');
-  t.ok(await page.isVisible('.checking'), 'inceleme durumu görünmedi');
+  t.ok(await checking, 'inceleme durumu görünmedi');
   await ready(page);
   t.eq(await t.text('#pv-title'), 'Alpler’de bir sabah', 'önizleme başlığı');
   t.eq(await t.text('#pv-time'), '12:48', 'önizleme süresi');
@@ -136,14 +138,21 @@ const cases = [
   } },
   { name: 'yapıştır düğmesi ve pencereye yapıştırma', route: 'gecmis', fn: async (t) => {
     const { page } = t;
-    await page.evaluate((v) => navigator.clipboard.writeText(v), ALP);
-    await page.focus('#t-gecmis');
-    await page.keyboard.press('Control+V');
+    const copied = () => page.evaluate((v) => navigator.clipboard.writeText(v), ALP);
+    await alone(async () => {
+      await copied();
+      await page.focus('#t-gecmis');
+      await page.keyboard.press('Control+V');
+    });
     await page.waitForSelector('#page-ana:not([hidden])');
     await ready(page);
     t.eq(await t.focus(), 'link', 'odak');
     await page.click('#link-clear');
-    await page.click('#paste');
+    await alone(async () => {
+      await copied();
+      await page.click('#paste');
+      await t.until(() => document.querySelector('#link').value);
+    });
     await ready(page);
   } },
   { name: 'Enter: inceleme bitince son profille ekler', fn: async (t) => {
@@ -255,8 +264,10 @@ const cases = [
   } },
   { name: 'kuyruk: tek işi duraklatınca sıradaki başlar', route: 'indirmeler', fn: async (t) => {
     const { page } = t;
+    await t.speed(0.01); // "preparing" lasts 0.9 s, a busy computer must not miss it
     await page.click(cardOf('running', 'Boğaz’da gece çekimi') + ' [data-act=pause]');
     t.eq((await jobs(t)).find((j) => j[0].startsWith('V60'))[1], 'preparing', 'sıradaki başlamalı');
+    await t.speed(1);
     await page.click(cardOf('running', 'Boğaz’da gece çekimi') + ' [data-act=resume]');
     t.eq((await jobs(t)).find((j) => j[0].startsWith('Boğaz'))[1], 'waiting', 'yer yoksa sıraya girmeli');
     t.has(await t.text(`${group('waiting')} li:first-child`), 'Boğaz', 'sıranın başına');
@@ -330,9 +341,11 @@ const cases = [
     await page.focus('#hist tr[data-id] [data-act=drop]'); await page.keyboard.press('Enter');
     t.eq(await rows(), all - 1, 'kayıt silme'); t.ok((await t.focus()) !== 'BODY', 'odak');
     await page.keyboard.press('Control+Z'); t.eq(await rows(), all, 'geri alma');
-    await page.click('#hist tr[data-id] [data-act=copy]');
-    await page.waitForSelector('.toast:has-text("Kopyalandı")');
-    t.has(await page.evaluate(() => navigator.clipboard.readText()), 'https://example.org/video/', 'pano');
+    await alone(async () => {
+      await page.click('#hist tr[data-id] [data-act=copy]');
+      await page.waitForSelector('.toast:has-text("Kopyalandı")');
+      t.has(await page.evaluate(() => navigator.clipboard.readText()), 'https://example.org/video/', 'pano');
+    });
     await page.click('#hist-clear'); await page.click('#ask button:has-text("Vazgeç")'); t.eq(await rows(), all, 'vazgeçince kalmalı');
     await page.click('#hist-clear'); await page.keyboard.press('Escape'); t.eq(await rows(), all, 'Escape sonrası kalmalı');
     await page.click('#hist-clear'); await page.click('#ask button:has-text("Geçmişi temizle")');

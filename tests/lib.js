@@ -74,7 +74,8 @@ exports.run = (suite, cases, { limit = 4 } = {}) =>
           await page.waitForFunction(() => window.vywo);
           await c.fn(t);
         } catch (e) {
-          problems.push(`durdu: ${e.message.split('\n').slice(0, 3).join(' | ')}`);
+          const state = await page.evaluate(() => `${location.hash} link="${document.querySelector('#link').value}" ${document.querySelector('#composer').dataset.now}`).catch(() => '');
+          problems.push(`durdu: ${e.message.split('\n').slice(0, 3).join(' | ')} [${state}]`);
         }
         await ctx.close();
         if (problems.length) throw new Error([...new Set(problems)].slice(0, 14).join('\n'));
@@ -83,10 +84,15 @@ exports.run = (suite, cases, { limit = 4 } = {}) =>
   });
 
 exports.ALP = 'https://example.org/alpler';
-exports.paste = async (page, text) => {
-  await page.evaluate((v) => navigator.clipboard.writeText(v), text);
-  await page.focus('#link');
-  await page.keyboard.press('Control+A');
-  await page.keyboard.press('Control+V');
-};
+// Pages of one browser share the clipboard, so only one test may use it at a time.
+let clipboard = Promise.resolve();
+const alone = (fn) => (clipboard = clipboard.catch(() => {}).then(fn));
+exports.alone = alone;
+exports.paste = (page, text) =>
+  alone(async () => {
+    await page.evaluate((v) => navigator.clipboard.writeText(v), text);
+    await page.focus('#link');
+    await page.keyboard.press('Control+A');
+    await page.keyboard.press('Control+V');
+  });
 exports.ready = (page) => page.waitForSelector('#composer[data-now=ready]');

@@ -2,9 +2,24 @@
 
 All notable changes to VYWO are documented here.
 
-## [v0.1.0-alpha.1] - Unreleased
+## [Unreleased]
 
-**Not published yet.** This entry is prepared for the upcoming pre-release.
+Changes on the `develop` branch after v0.1.0-alpha.1. They are not part of a published version yet.
+
+### Fixed
+
+- Incomplete clip times such as `1:` and `:30` are rejected with a message instead of being read as `01:00` and `00:30`. Signs, exponents and other text that is not a plain time are rejected too. The download preview and Studio now share one validation rule (B-11).
+- Changing the end point during Studio playback takes effect at once. Playback stops at the new end if it has already passed it, and otherwise continues up to it. Switching between cutting and converting also updates the limit (B-12).
+- Studio checks the start and end times together. Correcting them one after the other no longer drops the first value, and text that is not valid yet stays in the field until it is corrected (B-11).
+- Fractional clip times are kept. A range of `1.5` to `2` stays 0.5 seconds in the preview, Studio, the queue card and the export, and is shown as `00:01.5` instead of being rounded or widened to a second (B-13).
+- Returning to cutting in Studio moves the playback position into the selected range (B-14).
+- Leaving Studio pauses its preview and keeps the position. Restarting playback updates the position marker at once (B-15).
+
+### Added
+
+- 30 regression tests for B-11 to B-15 in both themes. The suite now has 270 tests.
+
+## [v0.1.0-alpha.1] - 2026-12-26
 
 Interactive design prototype of the new VYWO desktop interface. It runs on sample data and does not download anything. VYWO is a new, independent project with its own version numbers.
 

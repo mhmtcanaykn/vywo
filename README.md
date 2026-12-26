@@ -5,7 +5,7 @@
 <p align="center">
   <a href="RELEASE_NOTES.md"><img src="VYWO/05_GitHub/Version.svg" alt="Version: v0.1.0-alpha.1"></a>
   <a href="ROADMAP.md"><img src="VYWO/05_GitHub/Status.svg" alt="Status: Prototype"></a>
-  <a href="TESTING.md"><img src="VYWO/05_GitHub/Tests.svg" alt="Tests: 240 passed"></a>
+  <a href="TESTING.md"><img src="VYWO/05_GitHub/Tests.svg" alt="Tests: 270 passed"></a>
   <a href="LICENSE"><img src="VYWO/05_GitHub/License.svg" alt="License: MIT"></a>
 </p>
 
@@ -38,6 +38,8 @@ No installation or internet connection is needed. Keep the folders together, bec
 
 ## Known issues
 
+These issues are in the published v0.1.0-alpha.1. Fixes are on the `develop` branch and have been independently verified. They are not released yet.
+
 - **B-11: Incomplete clip times are accepted.** `1:` is read as `01:00` and `:30` as `00:30`, in both the download preview and Studio. Enter times as `mm:ss`.
 - **B-12: Studio playback can pass a changed end point.** If you move the end handle earlier during playback, the preview continues past it. Pause and play again to apply the new end. The export length is correct.
 
@@ -45,7 +47,7 @@ Other limitations are listed in the [release notes](RELEASE_NOTES.md).
 
 ## Tests
 
-The suite has 240 tests and needs Node.js 22 or later and an installed Chrome or Edge.
+The current development suite has 270 tests. v0.1.0-alpha.1 was published with 240. You need Node.js 22 or later and an installed Chrome or Edge.
 
 ```
 cd tests

@@ -23,9 +23,9 @@ In the `tests` folder:
 
 | Command | Scope |
 | --- | --- |
-| `npm test` | Everything, 240 tests, about 3 minutes |
+| `npm test` | Everything, 270 tests, about 4 minutes. Each browser runs the same tests. |
 | `npm run test:engine` | Queue engine, 14 tests. Needs no packages or browser. |
-| `npm run test:regression` | Engine and B-01 to B-10, 50 tests |
+| `npm run test:regression` | Engine and B-01 to B-15, 80 tests |
 | `node --test e2e.test.js` | A single file |
 | `npm run perf` | Idle cost and bulk-add time |
 

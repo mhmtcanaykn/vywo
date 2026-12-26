@@ -16,19 +16,32 @@
     if (mb < 1000) return `${num(mb, mb < 10 ? 1 : 0)} MB`;
     return `${num(mb / 1024, mb < 102400 ? 2 : 0)} GB`;
   };
+  // Drops the noise of binary fractions: 1.3 - 1.1 is 0.2.
+  const tidy = (n) => Number(n.toFixed(9));
+  // Keeps fractions, so a shown time is the time that is used.
   const clock = (seconds) => {
-    const s = Math.max(0, Math.round(seconds));
+    const s = Math.max(0, tidy(seconds));
     const two = (n) => String(n).padStart(2, '0');
-    const rest = `${two(Math.floor((s % 3600) / 60))}:${two(s % 60)}`;
+    const part = (s % 1).toFixed(9).replace(/^0|\.?0+$/g, '');
+    const rest = `${two(Math.floor((s % 3600) / 60))}:${two(Math.floor(s % 60))}${part}`;
     return s >= 3600 ? `${Math.floor(s / 3600)}:${rest}` : rest;
   };
   // Accepts "SS", "MM:SS" and "HH:MM:SS", like the Python engine.
   const parseTime = (text) => {
     if (!text.trim()) return null;
-    const parts = text.trim().split(':').map(Number);
-    if (parts.length > 3 || parts.some((n) => !Number.isFinite(n) || n < 0)) return NaN;
-    if (parts.slice(1).some((n) => n >= 60)) return NaN;
-    return parts.reduce((sum, n) => sum * 60 + n, 0);
+    const parts = text.split(':').map((part) => part.trim());
+    // Every part needs digits: Number() would read the empty one in "1:" as 0.
+    if (parts.length > 3 || parts.some((part) => !/^\d+(\.\d+)?$/.test(part))) return NaN;
+    if (parts.slice(1).some((part) => Number(part) >= 60)) return NaN;
+    return tidy(parts.reduce((sum, part) => sum * 60 + Number(part), 0));
+  };
+  // The one rule for clip ranges, in the download preview and in Studio.
+  const clipError = (a, b, total) => {
+    if (Number.isNaN(a) || Number.isNaN(b)) return { error: 'Süreyi dk:sn olarak yaz. Örnek: 01:45', at: Number.isNaN(a) ? 'a' : 'b' };
+    if (a >= total) return { error: `Başlangıç, toplam süreyi (${clock(total)}) aşıyor.`, at: 'a' };
+    if (b > total) return { error: `Bitiş, toplam süreyi (${clock(total)}) aşıyor.`, at: 'b' };
+    if (b <= a) return { error: 'Bitiş, başlangıçtan sonra olmalı.', at: 'b' };
+    return null;
   };
 
   const FORMATS = { mp4: 'MP4 video', mp3: 'MP3 ses', wav: 'WAV kayıpsız' };
@@ -53,7 +66,7 @@
   // Turns inspected media into a queue item. Both ways of adding links use it.
   const itemFor = (media, { fmt, q, clip = null, all = Boolean(media.list) }) => {
     const source = all ? media.list : media;
-    const sec = clip ? clip.b - clip.a : source.sec;
+    const sec = clip ? tidy(clip.b - clip.a) : source.sec;
     return { ...media, title: source.title, sec, count: all ? source.count : 0, fmt, q, size: engine.sizeOf(sec, fmt, q), clip };
   };
 
@@ -213,6 +226,7 @@
     const name = route();
     const cameFromPage = document.activeElement?.closest('.page');
     const drawerWasOpen = closeDrawer();
+    if (name !== 'studio' && studio.timer) pausePlayer();
     $$('.page').forEach((p) => (p.hidden = p.id !== `page-${name}`));
     $$('.side a').forEach((a) => {
       if (a.hash === `#${name}`) a.setAttribute('aria-current', 'page');
@@ -310,18 +324,14 @@
     const a = parseTime($('#clip-a').value);
     const b = parseTime($('#clip-b').value);
     if (a === null && b === null) return null;
-    if (Number.isNaN(a) || Number.isNaN(b)) return { error: 'Süreyi dk:sn olarak yaz. Örnek: 01:45', at: Number.isNaN(a) ? 'clip-a' : 'clip-b' };
     const clip = { a: a ?? 0, b: b ?? comp.media.sec };
-    if (clip.a >= comp.media.sec) return { error: `Başlangıç, toplam süreyi (${clock(comp.media.sec)}) aşıyor.`, at: 'clip-a' };
-    if (clip.b > comp.media.sec) return { error: `Bitiş, toplam süreyi (${clock(comp.media.sec)}) aşıyor.`, at: 'clip-b' };
-    if (clip.b <= clip.a) return { error: 'Bitiş, başlangıçtan sonra olmalı.', at: 'clip-b' };
-    return clip;
+    return clipError(clip.a, clip.b, comp.media.sec) || clip;
   };
   const checkClip = () => {
     const clip = readClip();
     $('#clip-msg').textContent = clip?.error || '';
     $$('#clip-a, #clip-b').forEach((el) => {
-      if (el.id === clip?.at) el.setAttribute('aria-invalid', 'true');
+      if (el.id === `clip-${clip?.at}`) el.setAttribute('aria-invalid', 'true');
       else el.removeAttribute('aria-invalid');
     });
     return clip;
@@ -329,7 +339,7 @@
   const secondsToGet = () => {
     if (wholeList()) return comp.media.list.sec;
     const clip = readClip();
-    return clip && !clip.error ? clip.b - clip.a : comp.media.sec;
+    return clip && !clip.error ? tidy(clip.b - clip.a) : comp.media.sec;
   };
   const sizeFor = (q) => engine.sizeOf(secondsToGet(), comp.fmt, q);
 
@@ -488,7 +498,7 @@
     const clip = checkClip();
     if (clip?.error) {
       $('.more', composer).open = true;
-      return $(`#${clip.at}`).focus();
+      return $(`#clip-${clip.at}`).focus();
     }
     saveProfile();
     const willWait = engine.slotsFull();
@@ -722,12 +732,12 @@
     if (job.state === 'paused') return `<span>Duraklatıldı</span>${mono(amount)}`;
     if (job.state === 'failed') return (job.size ? mono(amount) : '') + again;
     if (job.state === 'processing') {
-      if (job.tool) return `<span>${PROCESSING[job.tool]}</span>${mono(`${clock((1 - job.done) * 9)} kaldı`)}`;
+      if (job.tool) return `<span>${PROCESSING[job.tool]}</span>${mono(`${clock(Math.round((1 - job.done) * 9))} kaldı`)}`;
       return `<span>${isVideo(job) ? 'Görüntü ve ses birleştiriliyor' : `${job.fmt.toUpperCase()} biçimine dönüştürülüyor`}</span>`;
     }
     if (job.state === 'downloading') {
       const part = job.count ? `<span>${Math.min(job.count, Math.floor(progressOf(job) * job.count) + 1)}. video</span>` : '';
-      const left = job.speed ? `${clock((job.size - job.got) / job.speed)} kaldı` : 'süre hesaplanıyor';
+      const left = job.speed ? `${clock(Math.round((job.size - job.got) / job.speed))} kaldı` : 'süre hesaplanıyor';
       return part + mono(amount) + mono(`${num(job.speed / 1024 ** 2, 1)} MB/s`) + mono(left) + again;
     }
     if (job.state === 'waiting') {
@@ -1056,7 +1066,7 @@
 
   /* Studio ---------------------------------------------------------------- */
 
-  const studio = { item: null, a: 0, b: 0, at: 0, timer: 0, named: false };
+  const studio = { item: null, a: 0, b: 0, at: 0, timer: 0, named: false, draft: false };
   const ILLEGAL = /[\\/:*?"<>|]/g;
 
   const waveform = (seed) => {
@@ -1074,7 +1084,7 @@
     const tool = picked('st-tool');
     const whole = item.sec;
     if (tool === 'cut') {
-      const sec = Math.max(1, studio.b - studio.a);
+      const sec = tidy(studio.b - studio.a);
       return { tool, sec, fmt: item.fmt, q: item.q, size: (item.size * sec) / whole, label: 'kesit' };
     }
     if (tool === 'convert') {
@@ -1099,9 +1109,10 @@
       const slider = $(`#cut-${id}`);
       slider.value = value;
       slider.setAttribute('aria-valuetext', clock(value));
-      if (document.activeElement !== $(`#st-${id}`)) $(`#st-${id}`).value = clock(value);
+      // While one of the two is wrong, both keep what was typed.
+      if (!studio.draft && document.activeElement !== $(`#st-${id}`)) $(`#st-${id}`).value = clock(value);
     }
-    $('#st-time').textContent = `${clock(at)} / ${clock(item.sec)}`;
+    $('#st-time').textContent = `${clock(studio.timer ? Math.round(at) : at)} / ${clock(item.sec)}`;
     $$('[data-tool]').forEach((el) => (el.hidden = el.dataset.tool !== out.tool));
     if (!studio.named) $('#st-name').value = `${item.title.replace(ILLEGAL, '')} (${out.label})`;
     $('#st-ext').textContent = `.${out.fmt}`;
@@ -1113,6 +1124,10 @@
     studio.timer = 0;
     $('#st-play use').setAttribute('href', '#i-play');
     $('#st-play').setAttribute('aria-label', 'Oynat');
+  };
+  const pausePlayer = () => {
+    stopPlayer();
+    paintStudio();
   };
   const openStudio = (source) => {
     stopPlayer();
@@ -1127,7 +1142,9 @@
       return;
     }
     const video = isVideo(source);
-    Object.assign(studio, { a: Math.round(source.sec * 0.18), b: Math.round(source.sec * 0.52), at: Math.round(source.sec * 0.18), named: false });
+    let [a, b] = [Math.round(source.sec * 0.18), Math.round(source.sec * 0.52)];
+    if (b <= a || b > source.sec) [a, b] = [0, source.sec]; // too short for whole seconds
+    Object.assign(studio, { a, b, at: a, named: false });
     $('#studio-file').textContent = `${source.title}, ${formatName(source)}`;
     $('#st-img').src = source.art;
     $$('#cut-a, #cut-b').forEach((el) => (el.max = source.sec));
@@ -1141,7 +1158,7 @@
     $$('[data-only=video]').forEach((el) => (el.hidden = !video));
     $('[name=st-tool][value=audio] + span').textContent = video ? 'Ses çıkar' : 'Dönüştür';
     $('[name=st-tool][value=cut]').checked = true;
-    clearCutError();
+    showCutError(null);
     paintStudio();
   };
 
@@ -1150,48 +1167,69 @@
     $('#t-studio').focus();
   };
   $('#studio-disk').onclick = () => stub('Dosya seçme penceresi açılır.');
+  const playEnd = () => (picked('st-tool') === 'cut' ? studio.b : studio.item.sec);
   $('#st-play').onclick = () => {
-    if (studio.timer) return stopPlayer();
+    if (studio.timer) return pausePlayer();
     const cut = picked('st-tool') === 'cut';
-    const end = cut ? studio.b : studio.item.sec;
-    if (studio.at >= end || (cut && studio.at < studio.a)) studio.at = cut ? studio.a : 0;
+    if (studio.at >= playEnd() || (cut && studio.at < studio.a)) studio.at = cut ? studio.a : 0;
     $('#st-play use').setAttribute('href', '#i-pause');
     $('#st-play').setAttribute('aria-label', 'Duraklat');
     studio.timer = setInterval(() => {
+      // Read on every step: the end can move during playback.
+      const end = playEnd();
       studio.at = Math.min(end, studio.at + 0.25);
       if (studio.at >= end) stopPlayer();
       paintStudio();
     }, 250);
-  };
-  const clearCutError = () => {
-    $('#st-msg').textContent = '';
-    $$('#st-a, #st-b').forEach((el) => el.removeAttribute('aria-invalid'));
-  };
-  const moveCut = (side, value) => {
-    clearCutError();
-    const limit = studio.item.sec;
-    if (side === 'a') studio.a = Math.min(Math.max(0, value), studio.b - 1);
-    else studio.b = Math.max(Math.min(limit, value), studio.a + 1);
-    studio.at = studio[side];
     paintStudio();
   };
-  $('#cut-a').oninput = (e) => moveCut('a', Number(e.target.value));
-  $('#cut-b').oninput = (e) => moveCut('b', Number(e.target.value));
+  const keepInCut = () => {
+    if (picked('st-tool') !== 'cut') return;
+    studio.at = Math.max(studio.a, studio.at);
+    if (studio.at < studio.b) return;
+    studio.at = studio.b;
+    stopPlayer();
+  };
+  const showCutError = (wrong) => {
+    studio.draft = Boolean(wrong);
+    $('#st-msg').textContent = wrong?.error || '';
+    for (const side of ['a', 'b']) {
+      if (side === wrong?.at) $(`#st-${side}`).setAttribute('aria-invalid', 'true');
+      else $(`#st-${side}`).removeAttribute('aria-invalid');
+    }
+  };
+  // Takes over the two times as typed, but only together and only if they are valid.
+  const readCut = () => {
+    const [a, b] = ['a', 'b'].map((side) => parseTime($(`#st-${side}`).value) ?? NaN);
+    const wrong = clipError(a, b, studio.item.sec);
+    showCutError(wrong);
+    if (!wrong) Object.assign(studio, { a, b });
+    return !wrong;
+  };
+  // A new end during playback only limits it. Otherwise the position follows the change.
+  const followCut = (side) => {
+    if (side === 'a' || !studio.timer) studio.at = studio[side];
+    keepInCut();
+    paintStudio();
+  };
+  // Handles stay a second apart, unless the range is already shorter.
+  const moveCut = (side, value) => {
+    const { a, b, item } = studio;
+    if (side === 'a') studio.a = Math.min(Math.max(0, value), Math.max(a, b - 1));
+    else studio.b = Math.max(Math.min(item.sec, value), Math.min(b, a + 1));
+    $(`#st-${side}`).value = clock(studio[side]);
+    readCut();
+    followCut(side);
+  };
+  const ARROWS = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 };
   for (const side of ['a', 'b']) {
-    $(`#st-${side}`).onchange = (e) => {
-      const value = parseTime(e.target.value);
-      const [a, b] = side === 'a' ? [value, studio.b] : [studio.a, value];
-      const error =
-        value === null || Number.isNaN(value)
-          ? 'Süreyi dk:sn olarak yaz. Örnek: 01:45'
-          : b > studio.item.sec
-            ? `Bitiş, toplam süreyi (${clock(studio.item.sec)}) aşıyor.`
-            : b <= a
-              ? 'Bitiş, başlangıçtan sonra olmalı.'
-              : '';
-      if (!error) return moveCut(side, value);
-      $('#st-msg').textContent = error;
-      e.target.setAttribute('aria-invalid', 'true');
+    $(`#st-${side}`).onchange = () => readCut() && followCut(side);
+    // Handles move by whole seconds, but can rest on a typed fraction.
+    $(`#cut-${side}`).oninput = (e) => moveCut(side, Math.round(e.target.value));
+    $(`#cut-${side}`).onkeydown = (e) => {
+      if (!ARROWS[e.key] || e.altKey || e.ctrlKey || e.metaKey) return;
+      e.preventDefault();
+      moveCut(side, studio[side] + ARROWS[e.key]);
     };
   }
   $('#st-name').oninput = (e) => {
@@ -1200,6 +1238,7 @@
     if (clean !== e.target.value) e.target.value = clean;
   };
   $('#editor').addEventListener('change', (e) => {
+    if (e.target.name === 'st-tool') keepInCut();
     if (['st-tool', 'st-crf'].includes(e.target.name) || e.target.closest('select')) paintStudio();
   });
   $('#editor').onsubmit = (e) => {

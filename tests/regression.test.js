@@ -1,4 +1,4 @@
-// Cases for the audited findings in BUGS.md, in both themes.
+// Cases for the audited findings, in both themes.
 const { run, ready, settle, ALP } = require('./lib');
 
 const jobs = (t) => t.page.evaluate(() => window.vywo.engine.jobs.map(({ id, title, state, fmt, q, sec, size, count, error }) => ({ id, title, state, fmt, q, sec, size, count: count || 0, error: error || null })));
@@ -26,6 +26,43 @@ const setProfile = async (t, fmt, quality) => {
   if (quality) await t.page.locator('#quality .tile', { hasText: quality }).click();
 };
 const card = (id) => `#page-indirmeler li[data-id="${id}"]`;
+
+const BAD_TIMES = ['1:', ':30', '1::5', ':', '1:30:', ':1:30', '1:2:3:4', '-5', '-0:30', '1:-5', '01:60', '1:60:00', '1e2', '0x10', '+5', 'abc'];
+// Text and the seconds it has always meant.
+const GOOD_TIMES = [['90', 90], ['1:5', 65], ['01:45', 105], ['0:01:45', 105], ['1.5', 1.5], [' 02:00 ', 120], ['1 : 30', 90]];
+const FORMAT = 'Süreyi dk:sn olarak yaz. Örnek: 01:45';
+const typeTime = async (page, id, text) => {
+  await page.fill(id, text);
+  await page.press(id, 'Tab');
+};
+
+// Studio player: position and handles in seconds, plus the running 250 ms timers.
+const player = async (t) => {
+  await go(t, 'studio');
+  await t.page.evaluate(() => {
+    const { setInterval: start, clearInterval: stop } = window;
+    const running = (window.playTimers = new Set());
+    window.setInterval = (fn, ms) => { const id = start(fn, ms); if (ms === 250) running.add(id); return id; };
+    window.clearInterval = (id) => { running.delete(id); stop(id); };
+    window.player = () => {
+      const $ = (s) => document.querySelector(s);
+      const at = Number($('#timeline').style.getPropertyValue('--at')) * Number($('#cut-b').max);
+      return { at: Math.round(at * 100) / 100, a: Number($('#cut-a').value), b: Number($('#cut-b').value), playing: $('#st-play').getAttribute('aria-label') === 'Duraklat', timers: running.size };
+    };
+    window.moveHandle = (side, value) => {
+      const el = document.querySelector(`#cut-${side}`);
+      el.value = value;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      return window.player();
+    };
+  });
+  return {
+    read: () => t.page.evaluate(() => window.player()),
+    move: (side, value) => t.page.evaluate(([s, v]) => window.moveHandle(s, v), [side, value]),
+    past: (at) => t.until((v) => window.player().at >= v, at),
+    stopped: () => t.until(() => !window.player().playing),
+  };
+};
 
 const cases = {
   'B-01 medyasız sayfa toplu girişte de reddedilir': async (t) => {
@@ -327,6 +364,320 @@ const cases = {
     await finish(source);
     const third = await send(source);
     t.eq([third.done, third.attempt, third.count, third.extras], [0, 1, 0, []], 'yeniden denenmiş kaynaktan aktarım');
+  },
+  'B-11 önizleme eksik ve hatalı süreyi reddeder': async (t) => {
+    const { page } = t;
+    await empty(t);
+    await page.fill('#link', ALP);
+    await ready(page);
+    await page.click('.more summary');
+    for (const id of ['#clip-a', '#clip-b']) {
+      for (const text of BAD_TIMES) {
+        await typeTime(page, id, text);
+        t.eq([await t.text('#clip-msg'), await page.getAttribute(id, 'aria-invalid')], [FORMAT, 'true'], `${id} "${text}"`);
+      }
+      await page.click('#submit');
+      t.eq([(await jobs(t)).length, `#${await t.focus()}`], [0, id], 'hatalı süreyle iş eklenmemeli, odak alana gitmeli');
+      await typeTime(page, id, '');
+      t.eq([await page.textContent('#clip-msg'), await page.getAttribute(id, 'aria-invalid')], ['', null], 'boş alan geçerli');
+    }
+    await typeTime(page, '#clip-a', '12:48');
+    t.has(await t.text('#clip-msg'), 'Başlangıç, toplam süreyi (12:48) aşıyor.', 'sınır dışı başlangıç');
+    await typeTime(page, '#clip-a', '');
+    await typeTime(page, '#clip-b', '12:49');
+    t.has(await t.text('#clip-msg'), 'Bitiş, toplam süreyi (12:48) aşıyor.', 'sınır dışı bitiş');
+  },
+  'B-11 önizleme geçerli süreleri aynı okur': async (t) => {
+    const { page } = t;
+    await empty(t);
+    // Each needs a new preview, so the Studio case covers the full list.
+    for (const [text, sec] of GOOD_TIMES.slice(0, 4)) {
+      await page.fill('#link', ALP);
+      await ready(page);
+      if (!(await page.isVisible('#clip-a'))) await page.click('.more summary');
+      await typeTime(page, '#clip-a', text);
+      t.eq(await page.textContent('#clip-msg'), '', `"${text}" uyarısız`);
+      await page.click('#submit');
+      t.eq((await last(t)).sec, 768 - sec, `"${text}" kesit süresi`);
+    }
+  },
+  'B-11 Studio eksik ve hatalı süreyi reddeder': async (t) => {
+    const { page } = t;
+    await go(t, 'studio');
+    const cut = () => page.evaluate(() => [document.querySelector('#cut-a').value, document.querySelector('#cut-b').value]);
+    const before = await cut();
+    const count = (await jobs(t)).length;
+    for (const id of ['#st-a', '#st-b']) {
+      for (const text of [...BAD_TIMES, '']) {
+        await typeTime(page, id, text);
+        t.eq([await page.textContent('#st-msg'), await page.getAttribute(id, 'aria-invalid')], [FORMAT, 'true'], `${id} "${text}"`);
+        t.eq(await cut(), before, `${id} "${text}" kesiti değiştirmemeli`);
+      }
+      await page.click('#editor [type=submit]');
+      t.eq([(await jobs(t)).length, `#${await t.focus()}`], [count, id], 'hatalı süreyle dışa aktarılmamalı');
+      await typeTime(page, id, id === '#st-a' ? '01:47' : '05:08');
+      t.eq([await page.textContent('#st-msg'), await page.getAttribute(id, 'aria-invalid')], ['', null], 'düzeltince');
+    }
+    await typeTime(page, '#st-a', '09:52');
+    t.eq(await page.textContent('#st-msg'), 'Başlangıç, toplam süreyi (09:52) aşıyor.', 'sınır dışı başlangıç');
+    await typeTime(page, '#st-a', '01:47');
+    await typeTime(page, '#st-b', '09:53');
+    t.eq(await page.textContent('#st-msg'), 'Bitiş, toplam süreyi (09:52) aşıyor.', 'sınır dışı bitiş');
+  },
+  'B-11 Studio geçerli süreleri aynı okur': async (t) => {
+    const { page } = t;
+    await go(t, 'studio');
+    for (const [text, sec] of GOOD_TIMES) {
+      await typeTime(page, '#st-a', text);
+      t.eq(await page.textContent('#st-msg'), '', `"${text}" uyarısız`);
+      const at = await page.evaluate(() => Number(document.querySelector('#timeline').style.getPropertyValue('--a')) * Number(document.querySelector('#cut-a').max));
+      t.eq(Math.round(at * 100) / 100, sec, `"${text}" başlangıç`);
+    }
+  },
+  'B-12 bitiş konumdan öneye alınınca oynatma yeni sınırda durur': async (t) => {
+    const { page } = t;
+    const p = await player(t);
+    const { a } = await p.read();
+    await page.click('#st-play');
+    await p.past(a + 1.5);
+    const cut = await p.move('b', a + 1);
+    t.eq(cut, { at: a + 1, a, b: a + 1, playing: false, timers: 0 }, 'tutamaç, hemen');
+    await page.waitForTimeout(700);
+    t.eq(await p.read(), cut, 'sonrasında ilerlememeli');
+    // The same through the text field, which must also restart from the start.
+    await p.move('b', a + 60);
+    await p.move('a', a);
+    await page.click('#st-play');
+    await p.past(a + 2);
+    await typeTime(page, '#st-b', '01:48');
+    t.eq(await p.read(), { at: 108, a, b: 108, playing: false, timers: 0 }, 'metin alanı');
+    await page.click('#st-play');
+    await t.until(() => window.player().playing && window.player().at < 108); // baştan başlamalı
+    await p.stopped();
+    t.eq((await p.read()).at, 108, 'yeni sınırda bitmeli');
+  },
+  'B-12 oynatma ilerideki yeni bitişe kadar sürer': async (t) => {
+    const { page } = t;
+    const p = await player(t);
+    const { a } = await p.read();
+    await page.click('#st-play');
+    await p.past(a + 0.5);
+    const nearer = await p.move('b', a + 2);
+    t.ok(nearer.playing && nearer.at < a + 2, `konum atlamamalı: ${JSON.stringify(nearer)}`);
+    await p.stopped();
+    t.eq(await p.read(), { at: a + 2, a, b: a + 2, playing: false, timers: 0 }, 'öne alınan bitiş');
+    await page.click('#st-play');
+    await p.past(a + 0.5);
+    const further = await p.move('b', a + 3);
+    t.ok(further.playing && further.at < a + 2, `uzatınca konum atlamamalı: ${JSON.stringify(further)}`);
+    t.eq(further.timers, 1, 'tek zamanlayıcı');
+    await p.stopped();
+    t.eq((await p.read()).at, a + 3, 'uzatılan bitiş');
+  },
+  'B-12 duraklatma, sürdürme ve dışa aktarma korunur': async (t) => {
+    const { page } = t;
+    const p = await player(t);
+    const { a } = await p.read();
+    await page.click('#st-play');
+    await p.past(a + 0.5);
+    await page.click('#st-play');
+    const paused = await p.read();
+    t.eq([paused.playing, paused.timers], [false, 0], 'duraklatma');
+    await page.waitForTimeout(400);
+    t.eq((await p.read()).at, paused.at, 'duraklatılınca konum');
+    await page.click('#st-play');
+    const resumed = await p.read();
+    t.ok(resumed.playing && resumed.timers === 1 && resumed.at >= paused.at && resumed.at <= paused.at + 0.5, `kaldığı yerden sürmeli: ${JSON.stringify([paused, resumed])}`);
+    const moved = await p.move('a', a + 5);
+    t.eq([moved.at, moved.playing], [a + 5, true], 'başlangıç tutamacı konumu taşır');
+    await p.move('b', a + 15);
+    t.has(await t.text('#st-sum'), 'Süre 00:10', 'özet');
+    await page.click('#editor [type=submit]');
+    t.eq((await last(t)).sec, 10, 'dışa aktarma süresi');
+    await page.click('#st-play');
+    t.eq((await p.move('b', a + 12)).at, a + 12, 'duraklatılmışken tutamaç konumu taşır');
+  },
+  'B-12 araç değişince oynatma sınırı da değişir': async (t) => {
+    const { page } = t;
+    const p = await player(t);
+    const { a } = await p.read();
+    const tool = (name) => page.locator('#st-tool label', { hasText: name }).click();
+    await p.move('b', a + 1);
+    await page.click('#st-play');
+    await tool('Dönüştür');
+    await p.past(a + 1.5);
+    t.ok((await p.read()).playing, 'dosyanın tamamı oynar');
+    await tool('Kes');
+    await p.stopped();
+    t.eq((await p.read()).at, a + 1, 'kesite dönünce sınır');
+  },
+  'B-11 iki alan art arda düzeltilince iki ekran aynı kesiti verir': async (t) => {
+    const { page } = t;
+    const state = (a, b, msg) => page.evaluate((ids) => ids.map((id) => { const e = document.querySelector(id); return e.value !== undefined ? [e.value, e.getAttribute('aria-invalid')] : e.textContent; }), [a, b, msg]);
+    const run = async (a, b, msg, send) => {
+      await typeTime(page, a, '0');
+      await typeTime(page, b, '15');
+      await typeTime(page, a, '20');
+      const [first, second, text] = await state(a, b, msg);
+      t.eq([first, second[1], text], [['20', null], 'true', 'Bitiş, başlangıçtan sonra olmalı.'], `${a} geçici hata`);
+      const count = (await jobs(t)).length;
+      await page.click(send);
+      t.eq([(await jobs(t)).length, `#${await t.focus()}`], [count, b], `${a} hatalıyken gönderilmemeli`);
+      await typeTime(page, b, '30');
+      const fixed = await state(a, b, msg);
+      t.eq([fixed[0][1], fixed[1][1], fixed[2]], [null, null, ''], `${a} hata temizlenmeli`);
+      await page.click(send);
+      const job = await last(t);
+      t.eq([(await jobs(t)).length, job.sec], [count + 1, 10], `${a} iş süresi`);
+    };
+    await go(t, 'studio');
+    await run('#st-a', '#st-b', '#st-msg', '#editor [type=submit]');
+    await go(t, 'ana');
+    await page.fill('#link', ALP);
+    await ready(page);
+    await page.click('.more summary');
+    await run('#clip-a', '#clip-b', '#clip-msg', '#submit');
+  },
+  'B-11 Studio hatalı taslağı oynatma ve tutamaç silmez': async (t) => {
+    const { page } = t;
+    const p = await player(t);
+    const field = (id) => page.evaluate((x) => { const e = document.querySelector(x); return [e.value, e.getAttribute('aria-invalid')]; }, id);
+    const { a } = await p.read();
+    await page.click('#st-play');
+    await typeTime(page, '#st-b', '1:');
+    await p.past(a + 1);
+    t.eq([await field('#st-b'), await page.textContent('#st-msg')], [['1:', 'true'], FORMAT], 'oynatma sürerken');
+    await typeTime(page, '#st-b', '05:08');
+    t.eq([await field('#st-b'), await page.textContent('#st-msg')], [['05:08', null], ''], 'eski değer yeniden yazılınca');
+    await page.click('#st-play');
+    await typeTime(page, '#st-a', '1:');
+    await p.move('b', 400);
+    t.eq([await field('#st-a'), await page.inputValue('#st-b')], [['1:', 'true'], '06:40'], 'öteki tutamaç taslağı silmemeli');
+    await typeTime(page, '#st-a', '0');
+    await typeTime(page, '#st-b', '15');
+    await typeTime(page, '#st-a', '20');
+    await p.move('b', 30);
+    t.eq([await page.textContent('#st-msg'), (await p.read()).a, await t.text('#st-sum')].map(String).map((x) => x.slice(0, 10)), ['', '20', 'Süre 00:10'], 'tutamaçla düzeltince');
+  },
+  'B-13 kesirli kesit iki ekranda aynı kalır': async (t) => {
+    const { page } = t;
+    const pairs = [['1.5', '2', 0.5, 'Kesit 00:01.5-00:02', '00:00.5'], ['1.1', '1.3', 0.2, 'Kesit 00:01.1-00:01.3', '00:00.2'], ['1:00.25', '1:02', 1.75, 'Kesit 01:00.25-01:02', '00:01.75']];
+    await page.evaluate(() => { window.vywo.settings.parallel = 20; });
+    for (const [a, b, sec, clip, time] of pairs) {
+      await go(t, 'ana');
+      await page.fill('#link', ALP);
+      await ready(page);
+      if (!(await page.isVisible('#clip-a'))) await page.click('.more summary');
+      await typeTime(page, '#clip-a', a);
+      await typeTime(page, '#clip-b', b);
+      await page.click('#submit');
+      const job = await last(t);
+      t.eq(job.sec, sec, `önizleme ${a}-${b}`);
+      await go(t, 'indirmeler');
+      const text = await page.textContent(card(job.id));
+      t.ok(text.includes(clip) && text.includes(time), `kart ${clip}, ${time}: ${text.replace(/\s+/g, ' ')}`);
+    }
+    await go(t, 'studio');
+    for (const [a, b, sec, , time] of pairs) {
+      await typeTime(page, '#st-a', '0');
+      await typeTime(page, '#st-b', b);
+      await typeTime(page, '#st-a', a);
+      t.has(await t.text('#st-sum'), `Süre ${time},`, `Studio özet ${a}-${b}`);
+      const [shownA, shownB] = [await page.inputValue('#cut-a'), await page.inputValue('#cut-b')];
+      t.eq(Math.round((shownB - shownA) * 1000) / 1000, sec, 'tutamaçlar');
+      await page.click('#editor [type=submit]');
+      t.eq((await last(t)).sec, sec, `Studio ${a}-${b}`);
+    }
+    for (const [a, b] of [['1.5', '1.5'], ['1.5', '1.4']]) {
+      await typeTime(page, '#st-a', a);
+      await typeTime(page, '#st-b', b);
+      const count = (await jobs(t)).length;
+      await page.press('#editor [type=submit]', 'Enter'); // notifications may cover it
+      t.eq([await page.textContent('#st-msg'), (await jobs(t)).length], ['Bitiş, başlangıçtan sonra olmalı.', count], `sıfır veya negatif ${a}-${b}`);
+    }
+  },
+  'B-13 kısa kesit tutamaçla ve yeniden açılınca bozulmaz': async (t) => {
+    const { page } = t;
+    const p = await player(t);
+    await typeTime(page, '#st-a', '1.5');
+    await typeTime(page, '#st-b', '2');
+    t.eq((await p.read()).b, 2, 'bitiş');
+    await page.focus('#cut-a');
+    await page.keyboard.press('ArrowRight');
+    const kept = await p.read();
+    t.eq([kept.a, kept.b], [1.5, 2], 'tutamaç aralığı genişletmemeli veya geri gitmemeli');
+    await page.keyboard.press('ArrowLeft');
+    t.eq([(await p.read()).a, await page.inputValue('#st-a')], [0.5, '00:00.5'], 'tutamaç bir saniye geri');
+    await page.keyboard.press('ArrowRight');
+    await page.evaluate(() => { window.vywo.settings.parallel = 9; });
+    await page.click('#st-play');
+    await p.stopped();
+    t.eq((await p.read()).at, 2, 'kısa kesit sınırda durur');
+    // A half-second export is itself a source: it must open with a usable range.
+    await typeTime(page, '#st-a', '1.5');
+    await page.click('#editor [type=submit]');
+    const { id, sec } = await last(t);
+    t.eq(sec, 0.5, 'dışa aktarma');
+    await t.speed(40);
+    await t.until((i) => window.vywo.engine.find(i).state === 'done', id);
+    await go(t, 'indirmeler');
+    await page.click(`${card(id)} [data-act=edit]`);
+    await page.waitForSelector('#page-studio:not([hidden])');
+    const again = await p.read();
+    t.eq([again.a, again.b, (await t.text('#st-sum')).slice(0, 13)], [0, 0.5, 'Süre 00:00.5,'], 'yarım saniyelik kaynak');
+  },
+  'B-14 Kes’e dönünce konum başlangıç sınırına alınır': async (t) => {
+    const { page } = t;
+    const p = await player(t);
+    const { a } = await p.read();
+    const tool = (name) => page.locator('#st-tool label', { hasText: name }).click();
+    await p.move('b', 592);
+    await tool('Dönüştür');
+    await page.click('#st-play');
+    await t.until(() => window.player().at < 5 && window.player().at > 0);
+    await tool('Kes');
+    const back = await p.read();
+    t.ok(back.playing && back.timers === 1 && back.at >= a && back.at < a + 1, `oynatma başlangıçtan sürmeli: ${JSON.stringify(back)}`);
+    await tool('Dönüştür');
+    await page.click('#st-play');
+    // Paused: the position is moved into the range and nothing starts.
+    await p.move('b', 592);
+    await page.click('#st-play');
+    await t.until(() => window.player().at < 5);
+    await page.click('#st-play');
+    await tool('Kes');
+    t.eq(await p.read(), { at: a, a, b: 592, playing: false, timers: 0 }, 'duraklatılmışken');
+  },
+  'B-15 Studio’dan çıkınca oynatma durur, konum ve kuyruk korunur': async (t) => {
+    const { page } = t;
+    const p = await player(t);
+    const { a } = await p.read();
+    const got = () => page.evaluate(() => window.vywo.engine.jobs.reduce((n, j) => n + j.got, 0));
+    await page.click('#st-play');
+    await p.past(a + 0.5);
+    await go(t, 'ana');
+    const left = await p.read();
+    const before = await got();
+    t.eq([left.playing, left.timers], [false, 0], 'çıkınca');
+    await page.waitForTimeout(1300);
+    t.eq((await p.read()).at, left.at, 'gizliyken konum');
+    t.ok((await got()) > before, 'kuyruk sürmeli');
+    await go(t, 'studio');
+    await page.waitForTimeout(400);
+    t.eq(await p.read(), left, 'dönünce konum aynı, oynatma kapalı');
+    await page.click('#st-play');
+    await p.past(left.at + 0.25);
+  },
+  'B-15 baştan oynatınca gösterge hemen yenilenir': async (t) => {
+    const { page } = t;
+    const p = await player(t);
+    const { a } = await p.read();
+    await p.move('b', a + 4);
+    const shown = await page.evaluate(() => {
+      document.querySelector('#st-play').click();
+      return { ...window.player(), text: document.querySelector('#st-time').textContent };
+    });
+    t.eq(shown, { at: a, a, b: a + 4, playing: true, timers: 1, text: '01:47 / 09:52' }, 'ilk an');
   },
   'Boştaki motor işlem yapmaz, iş gelince uyanır': async (t) => {
     await empty(t);
