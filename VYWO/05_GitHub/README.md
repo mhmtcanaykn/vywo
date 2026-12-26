@@ -1,4 +1,6 @@
-![VYWO — Videos You Want, Offline.](./VYWO_Slogan.gif)
+<p align="center">
+  <img src="./VYWO_Slogan.webp" alt="VYWO — Videos You Want, Offline.">
+</p>
 
 VYWO is a desktop media download manager. Paste a link, choose a format and follow progress in the download queue.
 

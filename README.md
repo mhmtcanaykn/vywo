@@ -1,8 +1,15 @@
-![VYWO: Videos You Want, Offline.](VYWO/05_GitHub/VYWO_Slogan.gif)
+<p align="center">
+  <img src="VYWO/05_GitHub/VYWO_Slogan.webp" alt="VYWO: Videos You Want, Offline.">
+</p>
+
+<p align="center">
+  <a href="RELEASE_NOTES.md"><img src="VYWO/05_GitHub/Version.svg" alt="Version: v0.1.0-alpha.1"></a>
+  <a href="ROADMAP.md"><img src="VYWO/05_GitHub/Status.svg" alt="Status: Prototype"></a>
+  <a href="TESTING.md"><img src="VYWO/05_GitHub/Tests.svg" alt="Tests: 240 passed"></a>
+  <a href="LICENSE"><img src="VYWO/05_GitHub/License.svg" alt="License: MIT"></a>
+</p>
 
 # VYWO
-
-**Videos You Want, Offline.**
 
 VYWO is a desktop media download manager in development. The goal is one app for adding links, managing a download queue and making simple media edits.
 
