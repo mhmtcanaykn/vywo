@@ -59,8 +59,10 @@ main#stage { display: flex; flex-wrap: wrap; align-items: flex-start; justify-co
 .slot-name { margin-bottom: 8px; color: var(--sh-soft); font: 500 12.5px/1.4 var(--vywo-mono); }
 /* An enlarged window keeps its width. Where the page is narrower, the window scrolls
    sideways in its own area instead of being squeezed (B-29). */
-.scaled .slot-in { position: relative; overflow-x: auto; padding-bottom: 14px; scrollbar-color: var(--sh-line) transparent; }
+.scaled .slot-in { container-type: inline-size; position: relative; overflow-x: auto; padding-bottom: 14px; scrollbar-color: var(--sh-line) transparent; }
 .scaled .popup { width: var(--popup); }
+/* A switch stays next to its text where only a part of the window is in view (B-33). */
+.scaled .opt { max-width: calc(100cqw / var(--scale) - 28px); }
 .slot .popup { zoom: var(--scale, 1); border-radius: 12px; box-shadow: var(--shadow); }
 
 /* Made-up website */

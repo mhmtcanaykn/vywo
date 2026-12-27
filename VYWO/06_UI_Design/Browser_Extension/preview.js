@@ -280,6 +280,42 @@
     else return;
     render();
   });
+  // In an enlarged window that is wider than its area, the browser may leave a focused
+  // control half outside. The area then scrolls just far enough to show the control
+  // with its text. What is wider than the area shows its beginning (B-33).
+  let revealing = 0;
+  const reveal = () => {
+    const el = document.activeElement;
+    const area = el.closest('.scaled .slot-in');
+    // Not after a mouse press: the control must not move away under the pointer.
+    if (!area || !el.matches(':focus-visible')) return;
+    const ring = 6;
+    const view = area.getBoundingClientRect().left + area.clientLeft;
+    const width = area.clientWidth;
+    const box = el.closest('label') || el;
+    let { left, right } = box.getBoundingClientRect();
+    if (right - left + 2 * ring > width) {
+      const range = document.createRange();
+      const texts = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, (n) => (n.data.trim() && !n.parentElement.closest('option, .vh') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP));
+      const parts = el.matches('input, select') ? [el.getBoundingClientRect()] : [];
+      while (texts.nextNode()) {
+        range.selectNodeContents(texts.currentNode);
+        parts.push(range.getBoundingClientRect());
+      }
+      if (parts.length) [left, right] = [Math.max(left, Math.min(...parts.map((r) => r.left))), Math.min(right, Math.max(...parts.map((r) => r.right)))];
+    }
+    const before = left - ring - view;
+    const after = right + ring - view - width;
+    if (before < 0 || after > before) area.scrollLeft += before;
+    else if (after > 0) area.scrollLeft += after;
+  };
+  const revealSoon = () => {
+    cancelAnimationFrame(revealing);
+    revealing = requestAnimationFrame(reveal); // after the browser's own scrolling
+  };
+  $('#stage').addEventListener('focusin', revealSoon);
+  addEventListener('resize', revealSoon);
+
   addEventListener('hashchange', readHash);
   readHash();
 

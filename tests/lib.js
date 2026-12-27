@@ -65,10 +65,13 @@ exports.watchTexts = async (page) => {
     });
   });
   // The page's own list is read as well. If that fails, the test fails.
-  return async () => {
+  const read = async () => {
     for (const key of await page.evaluate(() => [...window.VYWO_I18N.missing])) found.add(key);
     return [...found];
   };
+  // Only what the page reported by itself. Reading the page's list would hide a broken report (B-34).
+  read.recorded = () => [...found];
+  return read;
 };
 
 // lang: the saved language. Tests that check texts must not depend on the default

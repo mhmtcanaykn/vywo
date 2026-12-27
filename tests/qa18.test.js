@@ -147,6 +147,127 @@ runExtension('eklenti, B-29', both('B-29 dar pencerede bütün kontrollere ulaş
   }
 }), { limit: 2 });
 
+/* Keyboard focus at 150% (B-33) --------------------------------------------------- */
+
+// What is wrong with the place of the focused control. Nothing here scrolls.
+const hidden = () => {
+  const el = document.activeElement;
+  const area = el.closest('.slot-in');
+  if (!area) return 'odak pencerede değil';
+  const a = area.getBoundingClientRect();
+  const [start, end] = [a.left + area.clientLeft, a.left + area.clientLeft + area.clientWidth];
+  const inside = (r, name) => (r.left < start - 1 || r.right > end + 1 ? `${name} ${Math.round(r.left - start)}..${Math.round(r.right - start)} / ${area.clientWidth}` : '');
+  const box = el.closest('label') || el;
+  const text = [...box.querySelectorAll('*'), box].flatMap((e) => [...e.childNodes]).filter((n) => n.nodeType === 3 && n.data.trim() && !n.parentElement.closest('option, .vh')).map((n) => {
+    const r = document.createRange();
+    r.selectNodeContents(n);
+    return r.getBoundingClientRect();
+  }).filter((r) => r.width).sort((x, y) => x.left - y.left);
+  const out = [];
+  const b = box.getBoundingClientRect();
+  const own = el.getBoundingClientRect();
+  if (b.width + 12 <= area.clientWidth) out.push(inside(b, 'kontrol ve etiket'));
+  else {
+    if (own.width + 12 <= area.clientWidth) out.push(inside(own, 'kontrol'));
+    if (el.matches('[role=switch]')) out.push(...text.map((r) => inside(r, 'anahtarın etiketi')));
+    // A text wider than the area shows its beginning, any other one is seen whole.
+    for (const r of text.slice(0, 1)) out.push(inside({ left: r.left, right: Math.min(r.right, r.left + 60) }, 'metnin başı'));
+    if (el.matches('button') && text.length && text.at(-1).right - text[0].left + 12 <= area.clientWidth) out.push(inside({ left: text[0].left, right: text.at(-1).right }, 'metin'));
+  }
+  const y = own.top + own.height / 2;
+  if (y < 0 || y > innerHeight) out.push(`dikeyde dışarıda ${Math.round(y)}`);
+  if (scrollX || document.scrollingElement.scrollWidth > innerWidth) out.push('sayfa yana kayıyor');
+  return out.filter(Boolean).join(', ');
+};
+// The browser needs a moment to scroll. What is still hidden after a second is a finding.
+const seen = async (t, label) => {
+  const { page } = t;
+  const at = await page.evaluate(() => `${document.activeElement.tagName} ${JSON.stringify({ ...document.activeElement.dataset })} ${document.activeElement.value || ''}`);
+  await page.waitForFunction(`!(${hidden})()`, null, { timeout: 1000 }).catch(() => {});
+  t.eq(await page.evaluate(hidden), '', `${label}: ${at}`);
+};
+const inPopup = (page) => page.evaluate(() => Boolean(document.activeElement.closest('.popup')));
+runExtension('eklenti, B-33', [
+  ...both('B-33 %150 ölçekte odaklanan kontrol ve etiketi görünür', async (t) => {
+    const { page } = t;
+    for (const width of ['320', '380']) {
+      await page.setViewportSize({ width: Number(width), height: 600 });
+      const start = async (at, settings = false) => {
+        await page.evaluate((a) => { location.hash = '#popup/03'; location.hash = `#${a}`; }, at);
+        await page.waitForFunction((n) => window.vywoExt.shell.scenario === n, Number(at.slice(-2)) - 1);
+        await page.click(`#sh-width label:has([value="${width}"])`);
+        await page.click('#sh-scale label:has([value="1.5"])');
+        await page.evaluate((on) => { const { ext } = window.vywoExt; ext.popup.settings = on; ext.popup.bulk = true; ext.changed(); }, settings);
+        // The last control before the extension, so Tab enters it like a user does.
+        await page.focus('#sh-scale input:checked');
+      };
+      // Arrow keys, from the left edge. This is how the audit found it.
+      await start('popup/20');
+      for (let i = 0; i < 8 && (await t.focus()) !== 'tab'; i += 1) await page.keyboard.press('Tab');
+      t.eq(await t.focus(), 'tab', `${width}: sekmeye Tab ile ulaşılır`);
+      for (const key of ['ArrowRight', 'ArrowLeft', 'End', 'Home']) {
+        await page.keyboard.press(key);
+        await seen(t, `${width}, sekme, ${key}`);
+      }
+      for (const [at, settings] of [['popup/20', false], ['popup/02', false], ['popup/08', false], ['popup/02', true]]) {
+        await start(at, settings);
+        const label = `${width}, ${at}${settings ? ', ayarlar' : ''}`;
+        let stops = 0;
+        for (let i = 0; i < 60; i += 1) {
+          await page.keyboard.press('Tab');
+          if (await inPopup(page)) { stops += 1; await seen(t, `${label}, Tab`); } else if (stops) break;
+        }
+        t.ok(stops >= 5, `${label}: ${stops} durak`);
+        let back = 0;
+        for (let i = 0; i < 60; i += 1) {
+          await page.keyboard.press('Shift+Tab');
+          if (await inPopup(page)) { back += 1; await seen(t, `${label}, Shift+Tab`); } else if (back) break;
+        }
+        t.eq(back, stops, `${label}: geri dönüşte aynı duraklar`);
+      }
+      // Choices change with the arrows, and every change draws the window again.
+      await start('popup/02', true);
+      for (const name of ['theme', 'corner', 'profile', 'fmt']) {
+        await page.focus(`.popup [data-c=${name}]:checked`);
+        for (const key of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft']) {
+          await page.keyboard.press(key);
+          await seen(t, `${width}, ${name}, ${key}`);
+        }
+      }
+    }
+  }),
+  ...each('B-33 seçimden sonra odak görünür kalır, fare tıklaması kaydırmaz, geniş pencere değişmez', async (t) => {
+    const { page } = t;
+    await page.setViewportSize({ width: 320, height: 600 });
+    await page.click('#sh-width label:has([value="320"])');
+    await page.click('#sh-scale label:has([value="1.5"])');
+    await page.focus('.popup [data-a=scan]');
+    await page.evaluate(() => (document.querySelector('.slot-in').scrollLeft = 0));
+    await page.keyboard.press('Tab');
+    await seen(t, 'Tümünü seç');
+    await page.keyboard.press('Enter');
+    await seen(t, 'Enter sonrası');
+    await page.keyboard.press('Tab');
+    t.eq(await t.focus(), 'none', 'Seçimi temizle');
+    await seen(t, 'Seçimi temizle');
+    // A press on a half visible tab: it must not move away before the button is released.
+    await page.evaluate(() => { document.querySelector('.slot-in').scrollLeft = 0; document.querySelector('.popup [data-id=downloads]').scrollIntoView({ block: 'center', inline: 'nearest' }); document.querySelector('.slot-in').scrollLeft = 0; });
+    const b = await page.locator('.popup [data-id=downloads]').boundingBox();
+    await page.mouse.move(b.x + 20, b.y + b.height / 2);
+    await page.mouse.down();
+    await painted(page);
+    t.eq(await page.evaluate(() => document.querySelector('.slot-in').scrollLeft), 0, 'basılıyken yerinde');
+    await page.mouse.up();
+    t.eq(await page.getAttribute('.popup [data-id=downloads]', 'aria-selected'), 'true', 'tıklama sekmeyi açar');
+    // With enough room, 150% looks as before: a switch stands at the right edge.
+    await page.setViewportSize({ width: 1280, height: 1000 });
+    await page.evaluate(() => { const { ext } = window.vywoExt; ext.popup.settings = true; ext.changed(); });
+    await painted(page);
+    t.eq(await page.evaluate(() => [...document.querySelectorAll('.opt')].every((e) => Math.abs(e.offsetWidth - e.parentElement.clientWidth) <= 1)), true, 'geniş pencerede satır genişliği');
+    t.eq(await page.evaluate(() => { const s = document.querySelector('.slot-in'); return s.scrollWidth - s.clientWidth; }), 0, 'geniş pencerede kaydırma yok');
+  }, { at: 'popup/02' }),
+], { limit: 2 });
+
 /* Announcements (B-30) ------------------------------------------------------------ */
 
 // Writes down everything the live region says from now on.
@@ -210,6 +331,13 @@ describe('koşucu, B-31', () => {
   let browser;
   before(async () => (browser = await launch()));
   after(() => browser.close());
+  // A component made while the page runs, and a text without its parameter.
+  const breakTexts = () => {
+    document.body.insertAdjacentHTML('beforeend', '<button data-i18n="qa.absent"></button>');
+    window.VYWO_I18N.apply();
+    window.VYWO_I18N.t('queue.cancelled');
+  };
+  const wanted = ['en:qa.absent', 'en:queue.cancelled{title}'];
   for (const [name, url, isReady] of [['masaüstü', HTML, () => window.vywo], ['eklenti', EXTENSION, () => window.vywoExt]]) {
     test(`B-31 eksik çeviri yenilemeden sonra da kayıtta kalır (${name})`, async () => {
       const page = await browser.newPage();
@@ -217,14 +345,10 @@ describe('koşucu, B-31', () => {
       await page.goto(url);
       await page.waitForFunction(isReady);
       assert.deepEqual(await missing(), [], 'ilk çizim');
-      await page.evaluate(() => {
-        // A component made while the page runs, and a text without its parameter.
-        document.body.insertAdjacentHTML('beforeend', '<button data-i18n="qa.absent"></button>');
-        window.VYWO_I18N.apply();
-        window.VYWO_I18N.t('queue.cancelled');
-      });
-      const wanted = ['en:qa.absent', 'en:queue.cancelled{title}'];
-      assert.deepEqual(await missing(), wanted, 'yenilemeden önce');
+      await page.evaluate(breakTexts);
+      // The page's own list is not read before the reload: that would copy it and
+      // pass even if nothing had been recorded at once (B-34).
+      assert.deepEqual(missing.recorded(), wanted, 'yenilemeden önce, anında');
       await page.evaluate(() => document.fonts.ready.then(() => {}));
       await page.reload();
       await page.waitForFunction(isReady);
@@ -232,6 +356,23 @@ describe('koşucu, B-31', () => {
       assert.deepEqual(await missing(), wanted, 'yenilemeden sonra');
       await page.close();
       await assert.rejects(missing(), 'okunamayan liste boş sayılmaz');
+    });
+    test(`B-34 anlık kayıt kapalıysa eksik çeviri yenilemede kaybolur ve denetim bunu görür (${name})`, async () => {
+      const page = await browser.newPage();
+      const missing = await watchTexts(page);
+      await page.goto(url);
+      await page.waitForFunction(isReady);
+      await page.evaluate(() => { window.vywoMissing = () => {}; });
+      await page.evaluate(breakTexts);
+      assert.deepEqual(await page.evaluate(() => [...window.VYWO_I18N.missing]), wanted, 'sayfa eksikleri gördü');
+      assert.throws(() => assert.deepEqual(missing.recorded(), wanted), 'yenilemeden önceki denetim düşer');
+      await page.evaluate(() => document.fonts.ready.then(() => {}));
+      await page.reload();
+      await page.waitForFunction(isReady);
+      const after = await missing();
+      assert.throws(() => assert.deepEqual(after, wanted), 'yenilemeden sonraki denetim düşer');
+      assert.deepEqual(after, [], 'kayıt kayboldu');
+      await page.close();
     });
   }
 });
