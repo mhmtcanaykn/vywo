@@ -5,7 +5,7 @@
 <p align="center">
   <a href="RELEASE_NOTES.md"><img src="VYWO/05_GitHub/Version.svg" alt="Version: v0.1.0-alpha.1"></a>
   <a href="ROADMAP.md"><img src="VYWO/05_GitHub/Status.svg" alt="Status: Prototype"></a>
-  <a href="TESTING.md"><img src="VYWO/05_GitHub/Tests.svg" alt="Tests: 499 passed"></a>
+  <a href="TESTING.md"><img src="VYWO/05_GitHub/Tests.svg" alt="Tests: 893 passed"></a>
   <a href="LICENSE"><img src="VYWO/05_GitHub/License.svg" alt="License: MIT"></a>
 </p>
 
@@ -24,7 +24,7 @@ VYWO is a desktop media download manager in development. The goal is one app for
 1. Download the preview ZIP from [Releases](https://github.com/mhmtcanaykn/vywo/releases) and extract it, or clone this repository.
 2. Open `Desktop_App.html` in a current version of Chrome or Edge. It is in `06_UI_Design` in the ZIP and in `VYWO/06_UI_Design` in the repository.
 
-No installation or internet connection is needed. Keep the folders together, because the page loads its fonts, logos and styles from them. The interface is currently in Turkish.
+No installation or internet connection is needed. Keep the folders together, because the page loads its fonts, logos and styles from them. On `develop` the interface opens in English, and Turkish can be chosen under **Settings > Appearance**. The published v0.1.0-alpha.1 is in Turkish only, and so are the screenshots above.
 
 ## What the prototype shows
 
@@ -34,7 +34,8 @@ No installation or internet connection is needed. Keep the folders together, bec
 - Library, History, Extensions and Settings screens
 - A Studio mock-up for cutting, converting and extracting audio
 - Dark and light themes, keyboard navigation and layouts from 360 to 1920 px
-- A **Senaryolar** (Scenarios) menu that opens error and empty states
+- English and Turkish, with a system default option (on `develop`, not released yet)
+- A **Scenarios** (Senaryolar) menu that opens error and empty states
 
 ## Known issues
 
@@ -47,7 +48,7 @@ Other limitations are listed in the [release notes](RELEASE_NOTES.md).
 
 ## Tests
 
-The current development suite has 278 tests for the desktop prototype and 221 for the browser extension prototype. v0.1.0-alpha.1 was published with 240. You need Node.js 22 or later and an installed Chrome or Edge.
+The current development suite has 893 tests: 482 for the desktop prototype, 391 for the browser extension prototype and 20 for the shared language files. All of them pass in Chrome and Edge. v0.1.0-alpha.1 was published with 240. You need Node.js 22 or later and an installed Chrome or Edge.
 
 ```
 cd tests
@@ -80,6 +81,8 @@ tests/                 Automated tests
 - [Changelog](CHANGELOG.md)
 - [Release notes](RELEASE_NOTES.md)
 - [Testing guide](TESTING.md)
+- [Browser extension design](docs/BROWSER_EXTENSION_DESIGN.md)
+- [Internationalization](docs/INTERNATIONALIZATION.md)
 
 ## License
 

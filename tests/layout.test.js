@@ -1,4 +1,4 @@
-const { run, painted } = require('./lib');
+const { run, painted, leftovers } = require('./lib');
 const states = require('./states');
 const WIDTHS = [1920, 1440, 1280, 1008, 1007, 800, 641, 640, 480, 360];
 const measure = () => {
@@ -44,11 +44,12 @@ const measure = () => {
   }
   return out;
 };
-for (const theme of ['dark', 'light']) run(`yerleşim, ${theme}`, states.map(([name, route, setup]) => ({
-  name: `yerleşim ${theme}: ${name}`, theme, route, width: 1280, height: 900,
+for (const [theme, lang] of [['dark', 'tr'], ['light', 'tr'], ['dark', 'en'], ['light', 'en']]) run(`yerleşim, ${theme}, ${lang}`, states.map(([name, route, setup]) => ({
+  name: `yerleşim ${theme}: ${name}${lang === 'en' ? ' (en)' : ''}`, theme, lang, route, width: 1280, height: 900,
   options: { reducedMotion: 'reduce' },
   fn: async (t) => {
     if (setup) await setup(t.page);
+    if (lang === 'en') t.eq(await t.page.evaluate(leftovers), [], 'çevrilmemiş metin');
     for (const width of WIDTHS) {
       await t.page.setViewportSize({ width, height: 900 });
       await painted(t.page);

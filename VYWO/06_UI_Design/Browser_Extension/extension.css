@@ -77,8 +77,8 @@
 .x-foot:empty + .x-note:not(:empty) { padding-top: 12px; border-top: 1px solid var(--line); }
 .x-foot:not(:empty) { flex: none; padding: 10px 14px 10px; border-top: 1px solid var(--line); background: var(--vywo-surface); }
 .x-foot .btn { width: 100%; height: 40px; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.two .btn { min-width: 0; padding: 0 8px; }
+.two { display: flex; flex-wrap: wrap; gap: 8px; }
+.two .btn { flex: 1 1 auto; width: auto; padding: 0 8px; }
 
 /* Media ---------------------------------------------------------------------- */
 
@@ -171,13 +171,20 @@
 .popup.full .x-note { padding-top: 10px; padding-bottom: 0; border-top: 1px solid var(--line); }
 
 .note { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 4px 4px 12px; border-radius: 12px; background: var(--raise); font-size: 13px; font-weight: 550; }
-.note p { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.note p { flex: 1; min-width: 0; }
+/* Beside a short message there is room for its button. A longer one gets the whole
+   width and the button goes below it. */
+.note:has(.btn) { flex-wrap: wrap; }
+.note:has(.btn) p { flex: 1 1 auto; max-width: calc(100% - 30px); }
+.note-end { display: flex; flex: none; align-items: center; gap: 8px; margin-left: auto; }
+/* Six lines. A longer message scrolls here and leaves the buttons in the window. */
+:is(.note, .ask, .ov-panel) .text { max-height: 8.7em; overflow: hidden auto; overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: var(--control) transparent; }
 .note > .i { width: 18px; height: 18px; }
-.note.ok { background: var(--ok-soft); }
 .note.ok > .i { color: var(--ok); }
 .note.bad { background: var(--bad-soft); }
 .note.bad > .i { color: var(--bad); }
-.note .btn { flex: none; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.note.bad .btn { color: inherit; }
+.note .btn { flex: none; color: var(--vywo-accent); text-decoration: underline; text-underline-offset: 3px; }
 .ask { padding: 12px; border-radius: 12px; background: var(--vywo-surface); box-shadow: inset 0 0 0 1px var(--control); font-size: 13.5px; }
 .ask > p { display: flex; gap: 8px; }
 .ask > p .i { width: 18px; height: 18px; color: var(--vywo-accent); }
@@ -189,6 +196,9 @@
 .set + .set { border-top: 1px solid var(--line); }
 .set:first-child { padding-top: 2px; }
 .ext .set legend { margin-bottom: 6px; font-size: 12.5px; }
+/* Longer names, such as the corners in English, wrap instead of leaving a narrow window. */
+.set > fieldset .seg label { flex: 1 1 auto; min-width: 0; }
+.set > fieldset .seg span { height: 100%; line-height: 1.25; text-align: center; white-space: normal; }
 .opt { display: flex; align-items: center; gap: 12px; min-height: 36px; }
 .opt > span { flex: 1; min-width: 0; }
 .opt b { display: block; font-weight: 550; }
@@ -219,6 +229,7 @@
 .ov-btn .i { width: 0; height: 18px; margin: 0; stroke-width: 2.2; opacity: 0; transition: width 0.18s, margin 0.18s, opacity 0.18s; }
 .ov-text { max-width: 0; overflow: hidden; opacity: 0; transition: max-width 0.2s ease-out, opacity 0.16s, padding 0.2s; }
 .ov-btn:is(:hover, :focus-visible, .ok, .bad, .is-hover, [aria-expanded='true']) .ov-text { max-width: 180px; padding: 0 5px 0 8px; opacity: 1; }
+.ov-btn:is(.ok, .bad) .ov-text { max-width: min(250px, 100cqw - 84px); } /* results are shown in full */
 .ov-btn:is(:hover, :focus-visible, .ok, .bad, .is-hover, [aria-expanded='true']) .i { width: 18px; margin-left: 8px; opacity: 1; }
 .ov-btn:is(:hover, .is-hover) { background: rgb(16 16 20 / 0.94); }
 .ov-btn:active { background: #2a2140; }

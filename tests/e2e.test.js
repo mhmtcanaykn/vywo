@@ -1,5 +1,5 @@
 const { run, paste, alone, ready, settle, ALP } = require('./lib');
-const jobs = (t) => t.page.evaluate(() => window.vywo.engine.jobs.map((j) => [j.title, j.state, j.fmt, j.q]));
+const jobs = (t) => t.page.evaluate(() => window.vywo.engine.jobs.map((j) => [window.VYWO_I18N.say(j.title), j.state, j.fmt, j.q]));
 const group = (name) => `[data-group=${name}]`;
 const cardOf = (name, title) => `${group(name)} li:has(h3:text-is("${title}"))`;
 
@@ -172,10 +172,11 @@ const cases = [
     t.has(await t.text('#check-note'), 'İnceleme bitince MP4 · 1080p olarak inecek.', 'not');
     await t.until(() => window.vywo.engine.jobs.length === 7);
     t.eq((await jobs(t)).at(-1).slice(1), ['waiting', 'mp4', 1080], 'kuyruk');
+    await t.speed(0.3); // checking takes 5 seconds, so a busy computer can still reach the button
     await page.fill('#link', ALP);
     await page.waitForSelector('#composer[data-now=checking]');
     await page.click('#check-stop');
-    await page.waitForTimeout(1700);
+    await page.waitForTimeout(5500);
     t.eq(await page.getAttribute('#composer', 'data-now'), 'idle', 'vazgeçince önizleme gelmemeli');
   } },
   { name: 'inceleme hataları ve çerez ayarı', fn: async (t) => {
@@ -245,7 +246,7 @@ const cases = [
   } },
   { name: 'kuyruk: duraklat, sürdür, sırala, geri al', route: 'indirmeler', fn: async (t) => {
     const { page } = t;
-    const first = () => page.evaluate(() => window.vywo.engine.jobs.filter((j) => j.state === 'waiting').map((j) => j.title));
+    const first = () => page.evaluate(() => window.vywo.engine.jobs.filter((j) => j.state === 'waiting').map((j) => window.VYWO_I18N.say(j.title)));
     await page.click('#hold');
     t.eq((await jobs(t)).filter((j) => j[1] === 'paused').length, 2, 'tümü durmalı');
     t.eq(await t.text('#hold'), 'Tümünü sürdür', 'düğme metni');

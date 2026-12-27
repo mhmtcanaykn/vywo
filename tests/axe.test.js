@@ -2,8 +2,8 @@ const fs = require('fs');
 const { run } = require('./lib');
 const states = require('./states');
 const source = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-for (const theme of ['dark', 'light']) run(`erişilebilirlik, ${theme}`, states.map(([name, route, setup]) => ({
-  name: `axe ${theme}: ${name}`, theme, route,
+for (const lang of ['tr', 'en']) for (const theme of ['dark', 'light']) run(`erişilebilirlik, ${theme}, ${lang}`, states.map(([name, route, setup]) => ({
+  name: `axe ${theme}: ${name}${lang === 'en' ? ' (en)' : ''}`, theme, lang, route,
   width: name === 'menü açık' ? 800 : 1280,
   options: { bypassCSP: true, reducedMotion: 'reduce' },
   fn: async (t) => {

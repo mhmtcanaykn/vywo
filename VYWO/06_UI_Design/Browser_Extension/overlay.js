@@ -2,7 +2,8 @@
    mountSite draws the page, the player, the button with its menu, and the
    extension window that opens from the toolbar. */
 window.mountSite = (root, ext, ui, uid, theme) => {
-  const { esc, icon } = ui;
+  const { T, H, esc, icon, i18n } = ui;
+  const { mark, markAttribute } = i18n; // the page is drawn once, so its texts are marked
   const life = new AbortController();
   const { signal } = life;
   const { page } = ext;
@@ -11,17 +12,17 @@ window.mountSite = (root, ext, ui, uid, theme) => {
 
   /* Page -------------------------------------------------------------------- */
 
-  const control = (w, label, i) => `<button type="button" data-w="${w}" aria-label="${label}">${icon(i)}</button>`;
+  const control = (w, label, i) => `<button type="button" data-w="${w}" ${markAttribute('aria-label', label)}>${icon(i)}</button>`;
   const player = () => {
-    if (page.name === 'none') return '<div class="web-text"><p><b>Sahil yolunda çalışma başladı</b></p><p>Bu örnek haber sayfasında video veya ses yok.</p></div>';
-    if (page.name === 'unsupported') return '<div class="screen plain"><p>Etkileşimli oyun içeriği</p></div>';
-    if (page.name === 'login') return `<div class="screen plain">${icon('lock')}<p>Bu video yalnızca üyelere açık</p></div>`;
+    if (page.name === 'none') return `<div class="web-text"><p><b${mark('web.newsTitle')}</b></p><p${mark('web.newsText')}</p></div>`;
+    if (page.name === 'unsupported') return `<div class="screen plain"><p${mark('web.game')}</p></div>`;
+    if (page.name === 'login') return `<div class="screen plain">${icon('lock')}<p${mark('web.members')}</p></div>`;
     return `<div class="screen"><img src="${media.art}" alt="" draggable="false">
       <button class="big-play" type="button" data-w="play" tabindex="-1" aria-hidden="true">${icon('play')}</button>
-      <div class="controls">${control('play', 'Oynat', 'play')}
+      <div class="controls">${control('play', 'player.play', 'play')}
         <span class="mono"><span data-live="at">00:00</span> / ${ui.clock(media.sec)}</span>
-        <input type="range" min="0" max="${media.sec}" step="1" value="0" data-w="seek" aria-label="Video konumu">
-        ${control('full', 'Tam ekran', 'full')}</div></div>`;
+        <input type="range" min="0" max="${media.sec}" step="1" value="0" data-w="seek" ${markAttribute('aria-label', 'player.position')}>
+        ${control('full', 'player.full', 'full')}</div></div>`;
   };
   root.innerHTML = `
     <div class="web-bar"><span class="web-dots" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -29,10 +30,14 @@ window.mountSite = (root, ext, ui, uid, theme) => {
       <button class="web-ext" type="button" data-w="popup"><img src="../04_Browser_Extension/Icon_32.png" alt="" width="20" height="20"><b></b></button></div>
     <div class="web-page">
       <div class="web-player">${player()}<div class="ext ov" data-theme="${theme}"></div></div>
-      ${media && page.name !== 'login' ? `<p class="web-title">${esc(media.title)}</p><p class="web-by">${esc(media.by)}</p>` : ''}
+      ${media && page.name !== 'login' ? `<p class="web-title"></p><p class="web-by"></p>` : ''}
     </div>
-    <div class="web-popup" hidden><section class="ext popup" data-theme="${theme}" aria-label="VYWO eklenti penceresi"></section></div>`;
+    <div class="web-popup" hidden><section class="ext popup" data-theme="${theme}" ${markAttribute('aria-label', 'extension.windowName')}></section></div>`;
   const $ = (sel) => root.querySelector(sel);
+  if ($('.web-title')) {
+    i18n.set($('.web-title'), media.title);
+    i18n.set($('.web-by'), media.by);
+  }
   const box = $('.web-player');
   const ov = $('.ov');
   const popupBox = $('.web-popup');
@@ -40,46 +45,46 @@ window.mountSite = (root, ext, ui, uid, theme) => {
 
   /* Button and menu ----------------------------------------------------------- */
 
-  const CORNERS = { tl: 'Sol üst', tr: 'Sağ üst', bl: 'Sol alt', br: 'Sağ alt' };
+  const CORNERS = ['tl', 'tr', 'bl', 'br'];
   const label = () => {
     const { mode, text } = ext.overlay;
-    if (mode === 'ok') return ['ok', 'check', text];
-    if (mode === 'error') return ['bad', 'alert', text];
-    if (media.block) return ['', 'lock', 'Korumalı içerik'];
+    if (mode === 'ok') return ['ok', 'check', i18n.say(text)];
+    if (mode === 'error') return ['bad', 'alert', i18n.say(text)];
+    if (media.block) return ['', 'lock', T('overlay.protected')];
     const [waiting] = ext.waitingFor(key);
-    if (waiting) return ['busy', '', waiting.state === 'failed' ? 'Aktarılamadı' : 'Bekliyor'];
+    if (waiting) return ['busy', '', ui.waitName(waiting)];
     const job = ext.jobOf(key);
-    return job && ext.OPEN.includes(job.state) ? ['busy', '', ui.STATES[job.state]] : ['', '', 'VYWO ile indir'];
+    return job && ext.OPEN.includes(job.state) ? ['busy', '', ui.stateName(job)] : ['', '', T('extension.downloadWith')];
   };
-  const act = (o, text, { look = '', i = '' } = {}) =>
-    `<button class="btn ${look}" type="button" data-o="${o}">${i ? icon(i) : ''}<span>${text}</span></button>`;
-  const place = () => `<fieldset class="place"><legend class="vh">Buton konumu</legend>${Object.entries(CORNERS)
-    .map(([c, name]) => `<label title="${name}"><input type="radio" name="${uid}-place" data-c="corner" value="${c}" aria-label="${name}"${c === ext.prefs.corner ? ' checked' : ''}><span class="${c}"></span></label>`).join('')}</fieldset>`;
+  const act = (o, text, { look = '', i = '', title = '' } = {}) =>
+    `<button class="btn ${look}" type="button" data-o="${o}"${title ? ` title="${title}"` : ''}>${i ? icon(i) : ''}<span>${text}</span></button>`;
+  const place = () => `<fieldset class="place"><legend class="vh">${H('overlay.position')}</legend>${CORNERS
+    .map((c) => [c, H(`corner.${c}`)]).map(([c, name]) => `<label title="${name}"><input type="radio" name="${uid}-place" data-c="corner" value="${c}" aria-label="${name}"${c === ext.prefs.corner ? ' checked' : ''}><span class="${c}"></span></label>`).join('')}</fieldset>`;
   const panel = () => {
     const { mode, ask, text } = ext.overlay;
-    const close = `<button class="icon-btn" type="button" data-o="close" aria-label="Menüyü kapat">${icon('x')}</button>`;
+    const close = `<button class="icon-btn" type="button" data-o="close" aria-label="${H('overlay.closeMenu')}">${icon('x')}</button>`;
     const head = (title) => `<div class="ov-head"><b title="${esc(title)}">${esc(title)}</b>${close}</div>`;
-    if (mode === 'ask') return `${head(media.title)}<p>${esc(ask.text)}</p><div class="acts">${ui.askButtons(ask)}</div>`;
+    if (mode === 'ask') return `${head(i18n.say(media.title))}<p class="text">${ui.say(ask.text)}</p><div class="acts">${ui.askButtons(ask)}</div>`;
     // Closing the menu leaves waiting requests alone. This is where they are cancelled.
     const waiting = ext.waitingFor(key);
-    const cancel = waiting.length ? act('unsend', waiting.length > 1 ? `${waiting.length} isteği iptal et` : 'İsteği iptal et', { look: 'quiet' }) : '';
+    const cancel = waiting.length ? act('unsend', waiting.length > 1 ? H('outbox.cancelCount', { count: waiting.length }) : H('outbox.cancelOne'), { look: 'quiet' }) : '';
     if (mode === 'error') {
       const connecting = ext.conn === 'connecting';
       const refused = ext.conn === 'connected'; // the desktop answered, but took nothing
-      const why = refused ? 'Medya gönderilemedi. İstek bekletiliyor.'
-        : waiting.length ? `Medya gönderilmedi. ${connecting ? 'Bağlanınca' : 'Bağlantı kurulunca'} gönderilir.`
-          : connecting ? 'Masaüstü uygulaması bekleniyor.' : 'İndirmek için masaüstü uygulaması gerekir.';
-      const main = refused ? act('resend', 'Yeniden gönder', { look: 'primary', i: 'retry' })
-        : `${act('retry', 'Yeniden dene', { look: 'primary', i: 'retry' })}${ext.conn === 'mismatch' ? act('update', 'Uygulamayı güncelle') : act('app', 'Masaüstü uygulamasını aç')}`;
-      return `${head(text)}<p>${why}</p>
+      const why = refused ? 'overlay.heldText'
+        : waiting.length ? connecting ? 'overlay.whenConnected' : 'overlay.whenBack'
+          : connecting ? 'overlay.waitingApp' : 'overlay.needsApp';
+      const main = refused ? act('resend', H('outbox.resend'), { look: 'primary', i: 'retry' })
+        : `${act('retry', H('common.retry'), { look: 'primary', i: 'retry' })}${ext.conn === 'mismatch' ? act('update', H('connection.updateApp')) : act('app', H('overlay.openApp'))}`;
+      return `${head(i18n.say(text))}<p>${H(why)}</p>
         ${connecting ? `<div class="track busy"><i></i></div>${cancel}` : `<div class="acts">${main}${cancel}</div>`}`;
     }
-    if (media.block) return `${head('Korumalı içerik')}<p>Bu medya DRM ile korunuyor. VYWO bu içeriği indirmez.</p>`;
+    if (media.block) return `${head(T('overlay.protected'))}<p>${H('overlay.protectedText')}</p>`;
     const r = ext.plan(key);
-    return `${head(media.title)}${cancel ? `<div class="ov-wait"><span>${waiting.map(({ job }) => ext.formatName(job)).join(', ')} · ${waiting[0].state === 'failed' ? 'Aktarılamadı' : 'Bekliyor'}</span>${cancel}</div>` : ''}${ui.choiceSmall(key, media)}
-      ${act('get', `Hızlı indir <small>${ui.sizeText(media, r)}</small>`, { look: 'primary', i: 'download' })}
-      <div class="pair">${act('audio', 'Yalnızca ses')}${act('desktop', 'Masaüstünde aç')}</div>
-      <div class="ov-end">${place()}${act('site', 'Bu sitede kapat', { look: 'quiet' })}</div>`;
+    return `${head(i18n.say(media.title))}${cancel ? `<div class="ov-wait"><span>${waiting.map(({ job }) => ext.formatName(job)).join(', ')} · ${esc(ui.waitName(waiting[0]))}</span>${cancel}</div>` : ''}${ui.choiceSmall(key, media)}
+      ${act('get', `${H('download.quick')} <small>${esc(ui.sizeText(media, r))}</small>`, { look: 'primary', i: 'download' })}
+      <div class="pair">${act('audio', H('profile.audio'))}${act('desktop', H('extension.openDesktopShort'), { title: H('extension.openDesktop') })}</div>
+      <div class="ov-end">${place()}${act('site', H('overlay.hideHere'), { look: 'quiet' })}</div>`;
   };
 
   let drag = null;
@@ -93,9 +98,9 @@ window.mountSite = (root, ext, ui, uid, theme) => {
     ov.className = `ext ov ${ext.prefs.corner}`;
     if (shown) {
       const [tone, i, text] = label();
-      ui.patch(ov, `<button class="ov-btn ${tone}" type="button" data-o="toggle" aria-expanded="${open}" title="Sürükleyerek taşı">
+      ui.patch(ov, `<button class="ov-btn ${tone}" type="button" data-o="toggle" aria-expanded="${open}" title="${H('overlay.drag')}">
           <svg class="ov-mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#w"/></svg>${i ? icon(i) : ''}<span class="ov-text">${esc(text)}</span></button>
-        ${open ? `<div class="ov-panel" role="dialog" aria-label="VYWO indirme menüsü">${panel()}</div>` : ''}`);
+        ${open ? `<div class="ov-panel" role="dialog" aria-label="${H('overlay.menu')}">${panel()}</div>` : ''}`);
       if (open && mode !== lastMode && (hadFocus || mode === 'menu') && !document.activeElement?.closest?.('.popup')) (ov.querySelector(mode === 'menu' ? '.ov-panel select' : '.ov-panel .btn') || ov.querySelector('.ov-panel button')).focus();
       else if (hadFocus && !ov.contains(document.activeElement)) ov.querySelector('.ov-btn').focus();
     } else ui.patch(ov, '');
@@ -107,7 +112,7 @@ window.mountSite = (root, ext, ui, uid, theme) => {
     close: () => ext.toggleMenu(false),
     get: () => ext.request('overlay', [key]),
     audio: () => ext.request('overlay', [key], { fmt: 'mp3' }),
-    desktop: () => ext.openDesktop('overlay', 'Ana ekran', key),
+    desktop: () => ext.openDesktop('overlay', 'home', key),
     app: () => ext.openDesktop('overlay'),
     retry: () => ext.connect(),
     resend: () => ext.resend(ext.waitingFor(key).map((e) => e.id), 'overlay'),
@@ -226,15 +231,15 @@ window.mountSite = (root, ext, ui, uid, theme) => {
     const play = $('.controls [data-w=play]');
     if (play && play.dataset.on !== String(ext.player.playing)) {
       play.dataset.on = ext.player.playing;
-      play.setAttribute('aria-label', ext.player.playing ? 'Duraklat' : 'Oynat');
+      i18n.setAttributes(play, { 'aria-label': ext.player.playing ? 'player.pause' : 'player.play' });
       play.innerHTML = icon(ext.player.playing ? 'pause' : 'play');
       $('.big-play').hidden = ext.player.playing;
     }
     const full = $('[data-w=full]');
-    full?.setAttribute('aria-label', ext.player.full ? 'Tam ekrandan çık' : 'Tam ekran');
+    if (full) i18n.setAttributes(full, { 'aria-label': ext.player.full ? 'player.exitFull' : 'player.full' });
     const open = ext.openCount();
     $('.web-ext b').textContent = open || '';
-    $('.web-ext').setAttribute('aria-label', `VYWO eklentisi${open ? `, ${open} indirme` : ''}`);
+    $('.web-ext').setAttribute('aria-label', open ? T('overlay.toolbarCount', { count: open }) : T('overlay.toolbar'));
     renderOverlay();
     popup?.render();
     tick();

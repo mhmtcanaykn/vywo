@@ -2,11 +2,12 @@
 const { describe, test, before, after } = require('node:test');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { launch } = require('./lib');
+const { launch, watchTexts } = require('./lib');
 
 const file = process.env.VYWO_EXTENSION_HTML || path.join(__dirname, '../VYWO/06_UI_Design/Browser_Extension.html');
 exports.HTML = pathToFileURL(path.resolve(file)).href;
 
+// lang: the saved language, null for the first start. See lib.js.
 // at: "view/scenario", for example "overlay/17"
 exports.run = (suite, cases, { limit = 4 } = {}) =>
   describe(suite, { concurrency: limit }, () => {
@@ -15,10 +16,17 @@ exports.run = (suite, cases, { limit = 4 } = {}) =>
     after(() => browser.close());
     for (const c of cases) {
       test(c.name, async () => {
-        const { theme = 'dark', width = 1280, height = 900, at = 'popup/01', options = {} } = c;
+        const { theme = 'dark', width = 1280, height = 900, at = 'popup/01', lang = 'tr', options = {} } = c;
         const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: theme, ...options });
         const page = await ctx.newPage();
         page.setDefaultTimeout(5000);
+        if (lang) await page.addInitScript((v) => localStorage.getItem('vywo-extension') ?? localStorage.setItem('vywo-extension', JSON.stringify({ language: v })), lang);
+        // Leaving a page while a font is loading cancels the request, which would look like a missing file.
+        const reload = page.reload.bind(page);
+        page.reload = async (...args) => {
+          await page.evaluate(() => document.fonts.ready.then(() => {}));
+          return reload(...args);
+        };
         const problems = [];
         page.on('console', (m) => m.type() === 'error' && problems.push(`konsol: ${m.text()}`));
         page.on('pageerror', (e) => problems.push(`hata: ${e.message}`));
@@ -44,8 +52,11 @@ exports.run = (suite, cases, { limit = 4 } = {}) =>
           },
         };
         try {
+          const missingTexts = await watchTexts(page);
           await t.open(at);
           await c.fn(t);
+          const missing = await missingTexts();
+          if (missing.length) problems.push(`eksik çeviri: ${missing.join(', ')}`);
         } catch (e) {
           problems.push(`durdu: ${e.message.split('\n').slice(0, 3).join(' | ')}`);
         }

@@ -4,7 +4,7 @@
 
 VYWO brings link-based media downloads, a download queue and basic media editing together in one desktop app.
 
-**Next goal:** independent verification of the browser extension prototype and the QA 1.6 fixes in stage 06.6. The design of stages 06.3 to 06.5 was approved by the project owner on 27 December 2026. Stage 06.1 was completed on 27 December 2026. v0.1.0-alpha.1 was published on 26 December 2026. Stage 05 was approved on 26 December 2026. The current design is a starting point and may change in later releases. The prototype runs on sample data. A real download engine will be connected in stage 08.
+**Next goal:** independent QA 1.9 of the QA 1.8 fixes and the interface polish, after their visual review by the project owner. QA 1.8 gave a CONDITIONAL GO for a commit to `develop`, a GO for interface improvements and a NO-GO for the preparation of v0.1.0-alpha.2. QA 1.7 gave a GO decision for the browser extension prototype and the QA 1.6 fixes. The design of stages 06.3 to 06.5 was approved by the project owner on 27 December 2026. Stage 06.1 was completed on 27 December 2026. v0.1.0-alpha.1 was published on 26 December 2026. Stage 05 was approved on 26 December 2026. The current design is a starting point and may change in later releases. The prototype runs on sample data. A real download engine will be connected in stage 08.
 
 ## Stages
 
@@ -15,7 +15,7 @@ VYWO brings link-based media downloads, a download queue and basic media editing
 | 03 | GIF animation | Done |
 | 04 | Download flow prototype | Done |
 | 05 | Detailed desktop interface and user experience | Done |
-| 06 | Browser extension design | 06.1 to 06.5 done, 06.6 waiting for independent verification |
+| 06 | Browser extension design | 06.1 to 06.5 done, 06.6 waiting for independent QA 1.9 |
 | 07 | Software architecture | Planned |
 | 08 | Python engine integration | Planned |
 | 09 | GitHub project setup | Planned |
@@ -90,12 +90,30 @@ Fixes for B-11 to B-17 passed independent verification in QA 1.5 with a GO decis
 - [x] Shared state between the popup, the video button and the simulated desktop
 - [x] Connection loss, closed app, version mismatch, reconnection and duplicate checks
 
-### 06.6: Independent QA (waiting for verification)
+### 06.6: Independent QA
 
-QA 1.6 reviewed stages 06.3 to 06.5 and gave a NO-GO decision for v0.1.0-alpha.2. The fixes are on `develop`. Alpha.2 is not published.
+QA 1.6 reviewed stages 06.3 to 06.5 and gave a NO-GO decision for v0.1.0-alpha.2. QA 1.7 verified the fixes and gave a GO decision. Alpha.2 is not published.
 
 - [x] Fix B-18 to B-23 and the unreliable B-12 test
-- [ ] Independent verification of the fixes in QA 1.7
+- [x] Independent verification of the fixes in QA 1.7: GO
+
+#### 06.6.4: English and Turkish interface (in review by the project owner)
+
+- [x] Shared language files for both prototypes, English by default, Turkish kept
+- [x] Language setting in the desktop app and the extension, applied without reloading
+- [x] Fix B-25 to B-27
+- [x] Documentation in [docs/INTERNATIONALIZATION.md](docs/INTERNATIONALIZATION.md)
+- [ ] Review by the project owner
+- [x] Independent verification in QA 1.8: CONDITIONAL GO for a commit, NO-GO for the preparation of alpha.2
+
+#### QA 1.8 fixes and interface polish (waiting for independent QA 1.9)
+
+- [x] Fix B-28 to B-32
+- [x] Sample media and folders in both languages
+- [x] Notifications in the colours of the theme, a keyboard focus in the side menu that differs from the current page
+- [ ] Visual review by the project owner
+- [ ] Independent verification in QA 1.9
+
 
 ## 07: Software architecture
 
@@ -125,15 +143,31 @@ Technology choices will be final only after the existing code and a Windows pack
 
 ## Known issues
 
-### Fixed on `develop`, waiting for independent verification
+### Fixed on `develop`, waiting for QA 1.9
+
+All were found in unpublished work. B-31 was a gap in the tests: a missing translation could go unnoticed if the page was reloaded afterwards.
+
+- [ ] **B-25:** Changing the theme moved the keyboard focus out of the extension and closed an open extension window. QA 1.8 confirmed the fix for these cases and reported the remaining one as B-28.
+- [ ] **B-28:** The keyboard focus left the header of the bulk profile when it was opened or when the theme or language changed.
+- [ ] **B-29:** In a narrow preview at 150%, controls of the extension window were cut off and could not be reached.
+- [ ] **B-30:** After a language change, the text for screen readers stayed in the old language.
+- [ ] **B-32:** Four English texts were hard to read.
+
+### Fixed on `develop`, verified in QA 1.8
+
+- [x] **B-26:** A very long message could push the main buttons out of the extension window.
+
+B-27 was a wrong profile name in a test.
+
+### Fixed on `develop`, verified in QA 1.7
 
 B-18 and B-19 are also in v0.1.0-alpha.1. B-20 to B-22 were found in the unpublished browser extension prototype.
 
-- [ ] **B-18:** In Studio, a notification could cover the export button and block a second mouse click in some window sizes.
-- [ ] **B-19:** For a source with a fractional length, the Studio playback counter could briefly show more than the total.
-- [ ] **B-20:** Without a desktop connection, a newer download request replaced the one that was waiting.
-- [ ] **B-21:** Closing a message or menu cancelled the waiting request.
-- [ ] **B-22:** A message could move the main buttons of the extension window.
+- [x] **B-18:** In Studio, a notification could cover the export button and block a second mouse click in some window sizes.
+- [x] **B-19:** For a source with a fractional length, the Studio playback counter could briefly show more than the total.
+- [x] **B-20:** Without a desktop connection, a newer download request replaced the one that was waiting.
+- [x] **B-21:** Closing a message or menu cancelled the waiting request.
+- [x] **B-22:** A message could move the main buttons of the extension window. Verified for all messages of the program. Artificially long text was left over as B-26.
 
 B-23 and the B-12 failure in QA 1.6 were timing problems in the tests, not in the prototype.
 
@@ -158,6 +192,5 @@ B-16 and B-17 were documentation issues: the release date and status in the chan
 ## Candidates for later releases
 
 - [ ] Mini window mode and a Ctrl+K command palette
-- [ ] Turkish and English interface
 - [ ] GitHub Pages product site
 - [ ] Automatic updates and support for more operating systems

@@ -144,19 +144,23 @@ window.VYWO_SAMPLES = (() => {
     ),
   };
 
+  // Titles, channels and folders are messages, so they follow the language. What
+  // identifies a media is its key. Texts: "sample" in Locales.
+  const text = (name) => ({ key: `sample.${name}` });
+
   // sec: duration, max: highest video height (0 = audio only).
   const media = {
-    alps: { title: 'Alpler’de bir sabah', by: 'Dağ Günlüğü', sec: 768, max: 2160 },
-    bogaz: { title: 'Boğaz’da gece çekimi', by: 'Kıyı Stüdyosu', sec: 1450, max: 2160 },
-    kahve: { title: 'V60 ile filtre kahve, baştan sona', by: 'Ağır Demleme', sec: 516, max: 1080 },
-    piyano: { title: 'Odaklanmak için iki saat piyano', by: 'Sessiz Oda', sec: 7400, max: 1080 },
-    kapadokya: { title: 'Kapadokya’da balon turu', by: 'Rota Defteri', sec: 1025, max: 1440 },
-    orman: { title: 'Yağmurda tek başına kamp', by: 'Orman Evi', sec: 2482, max: 1080 },
-    podcast: { title: 'Bölüm 42: Sesin tasarımı', by: 'Ara Ses', sec: 3374, max: 0 },
-    deniz: { title: 'Kaş’ta tüplü dalış', by: 'Mavi Not', sec: 592, max: 2160 },
-    tren: { title: 'Kışın Doğu Ekspresi', by: 'Raylar', sec: 2020, max: 720 },
+    alps: { sec: 768, max: 2160 },
+    bogaz: { sec: 1450, max: 2160 },
+    kahve: { sec: 516, max: 1080 },
+    piyano: { sec: 7400, max: 1080 },
+    kapadokya: { sec: 1025, max: 1440 },
+    orman: { sec: 2482, max: 1080 },
+    podcast: { sec: 3374, max: 0 },
+    deniz: { sec: 592, max: 2160 },
+    tren: { sec: 2020, max: 720 },
   };
-  for (const key in media) Object.assign(media[key], { key, art: scenes[key] });
+  for (const key in media) Object.assign(media[key], { key, title: text(key), by: text(`${key}.by`), art: scenes[key] });
 
   // Links with a scripted outcome. Any other valid link returns the first sample.
   const links = {
@@ -164,7 +168,7 @@ window.VYWO_SAMPLES = (() => {
     'https://example.org/dogu-ekspresi': { media: 'tren' },
     'https://example.org/liste/evde-kahve': {
       media: 'kahve',
-      list: { title: 'Evde kahve: tüm seri', count: 24, sec: 12360 },
+      list: { title: text('coffeeList'), count: 24, sec: 12360 },
     },
     'https://ses.example/bolum-42': { media: 'podcast' },
     'https://example.org/iletisim': { error: 'none' },
@@ -199,15 +203,15 @@ window.VYWO_SAMPLES = (() => {
     ['tren', 'mp4', 720, 68.2, 'failed'],
   ];
 
-  // [minutes ago, text]
+  // [minutes ago, text key, parameters]
   const log = [
-    [24, 'yt-dlp 2026.12.15 ve FFmpeg hazır'],
-    [24, 'Yerel köprü açık: 127.0.0.1:47892'],
-    [18, 'Tamamlandı: Kaş’ta tüplü dalış'],
-    [7, 'Başlatıldı (MP4): Kapadokya’da balon turu'],
-    [6, 'Hata: Unable to download video data: [WinError 10054]'],
-    [2, 'Başlatıldı (MP4): Alpler’de bir sabah'],
-    [2, 'Başlatıldı (MP4): Boğaz’da gece çekimi'],
+    [24, 'log.toolsReady'],
+    [24, 'log.bridgeOpen', { address: '127.0.0.1:47892' }],
+    [18, 'log.done', { title: media.deniz.title }],
+    [7, 'log.started', { format: 'MP4', title: media.kapadokya.title }],
+    [6, 'log.error', { detail: 'Unable to download video data: [WinError 10054]' }],
+    [2, 'log.started', { format: 'MP4', title: media.alps.title }],
+    [2, 'log.started', { format: 'MP4', title: media.bogaz.title }],
   ];
 
   return {
@@ -217,7 +221,7 @@ window.VYWO_SAMPLES = (() => {
     queue,
     library,
     attempts,
-    folders: ['D:\\Videolar\\VYWO', 'D:\\Müzik', 'E:\\Kurgu\\Ham görüntü'],
+    folders: ['videos', 'music', 'raw'].map((name) => text(`folder.${name}`)),
     freeSpace: 412 * 1024 ** 3,
   };
 })();

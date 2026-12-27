@@ -17,14 +17,21 @@ Changes on the `develop` branch after v0.1.0-alpha.1. They are not part of a pub
 - Notifications in the desktop prototype no longer cover controls. They get a strip of their own above or below the page, and the page does not move under the pointer (B-18).
 - The Studio playback counter does not exceed the total of a source with a fractional length (B-19).
 
+- A language change removes the last announcement for screen readers instead of leaving it in the old language. An announcement that is still waiting is made once, in the new language. This also applies to the extension prototype (B-30).
+
 The following issues were found and fixed in the browser extension prototype before its first release:
 
+- The header of the bulk profile keeps the keyboard focus when it is opened or closed and when the theme or language changes. The same rule now covers everything that can have the focus (B-28).
+- In a narrow preview at 150%, the extension window keeps its width and scrolls sideways in its own area. No control is cut off (B-29).
+- Changing the theme keeps the keyboard focus and leaves an open extension window or video menu open. Before, the preview was built again (B-25).
+- A very long message scrolls in its own area and can no longer push the main buttons out of the window. The button of a message moves below a longer text (B-26).
 - All requests made without a desktop connection are kept and sent in order after reconnecting. Before, a newer request replaced the waiting one (B-20).
 - Closing a message or menu, pressing Escape, changing tabs or settings and scanning again no longer cancel a waiting request (B-21).
 - Messages no longer move the main buttons of the extension window, and a double click cannot trigger a control that has just appeared under the pointer (B-22).
 
 ### Added
 
+- **English and Turkish** in the desktop and the extension prototype. English is the default. The language is chosen in the settings of each prototype, with a system default option, and changes without reloading. Numbers, sizes, dates and plurals follow the language. See `docs/INTERNATIONALIZATION.md`.
 - **Browser extension prototype** in `VYWO/06_UI_Design/Browser_Extension.html`. It runs on sample data. It is not an installable extension and does not download anything.
   - Extension window with media, downloads and settings screens, download profiles, formats and qualities that depend on the media, and bulk download for pages with several media.
   - Download button on a simulated video player. It can be moved to any corner, turned off per site, and is hidden in full screen.
@@ -33,11 +40,19 @@ The following issues were found and fixed in the browser extension prototype bef
   - Duplicate check. The same unfinished download is never added twice.
   - Preview with 24 scenarios, light, dark and system themes, a side-by-side comparison and a component library.
 - Design document for the extension in `docs/BROWSER_EXTENSION_DESIGN.md`.
-- 221 tests for the extension prototype.
-- 38 regression tests for B-11 to B-15, B-18, B-19 and B-23 in both themes. The desktop suite now has 278 tests.
+- 391 tests for the extension prototype and 20 for the shared language files.
+- 38 regression tests for B-11 to B-15, B-18, B-19 and B-23 in both themes, and 149 tests of the desktop prototype in English and of the language setting. Another 55 cover the QA 1.8 findings, the sample data, the notifications, the side menu and the layout of the light theme in English. The desktop suite now has 482 tests.
 
 ### Changed
 
+- The interface opens in English. Turkish has to be chosen once.
+- Titles, channels and folders of the built-in sample media follow the language. Texts that users type, file names and folders they choose stay as they are.
+- Clearer English texts, for example "Add Multiple Links", "Incomplete", "Frame-accurate" and "Scan Again" (B-32).
+- Notifications use the colours of the theme, with an icon for success and failure and a purple link.
+- The keyboard focus in the side menu has a ring in the text colour, so it differs from the current page, which stays purple.
+- Search in the library and history also finds text typed without accents.
+- The tests record a missing translation at once, so a reload can no longer hide it (B-31).
+- A waiting request test used a profile that does not exist. It now uses the real data saver profile and checks its format and quality (B-27).
 - Layout tests wait for the browser to draw a frame after a new window size instead of a fixed time (B-23). A B-12 test no longer depends on how quickly two clicks follow each other.
 
 ## [v0.1.0-alpha.1] - 2026-12-26

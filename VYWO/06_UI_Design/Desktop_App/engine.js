@@ -18,9 +18,9 @@ window.createEngine = (samples, settings) => {
     speedup: 1, // tests raise this to finish downloads faster
   };
 
-  const note = (text) => {
-    const time = new Date().toLocaleTimeString('tr-TR');
-    engine.log.push(`${time}  ${text}`);
+  // The log keeps messages, not text, so it can be read in any language.
+  const note = (key, params) => {
+    engine.log.push({ at: new Date(), key, params });
     if (engine.log.length > 200) engine.log.shift();
   };
 
@@ -37,7 +37,7 @@ window.createEngine = (samples, settings) => {
     const link = samples.links[url] || { media: samples.media[name] ? name : 'alps' };
     if (link.error || (link.login && !settings.cookies)) {
       const kind = link.error || 'login';
-      note(kind === 'login' ? 'Hata: Sign in to confirm access' : `Hata: Unsupported URL: ${url}`);
+      note('log.error', { detail: kind === 'login' ? 'Sign in to confirm access' : `Unsupported URL: ${url}` });
       throw Object.assign(new Error(kind), { kind });
     }
     return { ...samples.media[link.media], url, list: link.list, fail: link.fail };
@@ -45,7 +45,7 @@ window.createEngine = (samples, settings) => {
 
   engine.inspect = (url, signal) =>
     new Promise((resolve, reject) => {
-      note(`Bağlantı inceleniyor: ${url}`);
+      note('log.inspecting', { url });
       const timer = setTimeout(() => {
         try {
           resolve(lookup(url));
@@ -71,7 +71,7 @@ window.createEngine = (samples, settings) => {
     job.state = job.tool ? 'processing' : 'preparing';
     job.wait = job.tool ? 0 : 900;
     job.speed = 0;
-    note(`Başlatıldı (${job.fmt.toUpperCase()}): ${job.title}`);
+    note('log.started', { format: job.fmt.toUpperCase(), title: job.title });
   };
 
   const fillSlots = () => {
@@ -165,7 +165,7 @@ window.createEngine = (samples, settings) => {
     job.error = null;
     job.fail = null;
     job.state = 'waiting';
-    note(`Yeniden deneniyor (${job.attempt}. deneme): ${job.title}`);
+    note('log.retrying', { number: job.attempt, title: job.title });
     // A held queue stays held: the item waits like any other.
     if (!engine.held && busy().length < settings.parallel) start(job);
     changed();
@@ -210,7 +210,7 @@ window.createEngine = (samples, settings) => {
     job.state = 'done';
     job.got = job.size;
     job.speed = 0;
-    note(`Tamamlandı: ${job.title}`);
+    note('log.done', { title: job.title });
     emit('finish', job);
   };
 
@@ -247,7 +247,7 @@ window.createEngine = (samples, settings) => {
         if (job.fail && job.got / job.size >= job.fail.at) {
           job.got = job.size * job.fail.at;
           structural = true;
-          note('Hata: Unable to download video data: [WinError 10054]');
+          note('log.error', { detail: 'Unable to download video data: [WinError 10054]' });
           fail(job, job.fail.kind);
         } else if (job.got >= job.size) {
           job.state = 'processing';

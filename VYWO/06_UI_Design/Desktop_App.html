@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,8 +7,16 @@
 <link rel="icon" href="../07_Website/Favicon.svg">
 <link rel="stylesheet" href="../01_Brand_Guidelines/Design_Tokens.css">
 <link rel="stylesheet" href="Desktop_App/app.css">
+<script src="Locales/en.js"></script>
+<script src="Locales/tr.js"></script>
+<script src="Locales/i18n.js"></script>
 <script>
-  // Pick the theme before the first paint.
+  // Pick the language and the theme before the first paint.
+  (() => {
+    let saved = null;
+    try { saved = localStorage.getItem('vywo-language'); } catch {}
+    VYWO_I18N.start(saved);
+  })();
   (() => {
     let mode = null;
     try { mode = localStorage.getItem('vywo-theme'); } catch {}
@@ -67,7 +75,7 @@
   </symbol>
 </svg>
 
-<a class="skip" href="#main">İçeriğe geç</a>
+<a class="skip" href="#main" data-i18n="window.skip">Skip to content</a>
 
 <div class="app" id="app" data-nav="open">
 
@@ -77,26 +85,26 @@
     <span class="drag"></span>
     <button class="icon-btn" id="theme-toggle" type="button"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button>
     <div class="caption">
-      <button type="button" tabindex="-1" data-win="min" aria-label="Simge durumuna küçült"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5.5h10"/></svg></button>
-      <button type="button" tabindex="-1" data-win="max" aria-label="Ekranı kapla"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5.5h9v9h-9z"/></svg></button>
-      <button type="button" tabindex="-1" data-win="close" aria-label="Kapat"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m.5.5 9 9M9.5.5l-9 9"/></svg></button>
+      <button type="button" tabindex="-1" data-win="min" aria-label="Minimize" data-i18n-attr="aria-label=window.minimize"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5.5h10"/></svg></button>
+      <button type="button" tabindex="-1" data-win="max" aria-label="Maximize" data-i18n-attr="aria-label=window.maximize"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5.5h9v9h-9z"/></svg></button>
+      <button type="button" tabindex="-1" data-win="close" aria-label="Close" data-i18n-attr="aria-label=common.close"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m.5.5 9 9M9.5.5l-9 9"/></svg></button>
     </div>
   </header>
 
-  <nav class="side" id="side" aria-label="Ana menü">
+  <nav class="side" id="side" aria-label="Main menu" data-i18n-attr="aria-label=navigation.label">
     <div class="brand">
       <img class="mark" src="../02_Logos/Primary_Logo.svg" alt="VYWO">
       <img class="word on-dark" src="../02_Logos/Horizontal_White.svg" alt="VYWO">
       <img class="word on-light" src="../02_Logos/Horizontal_Logo.svg" alt="VYWO">
     </div>
     <ul>
-      <li><a href="#ana"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Ana ekran</span></a></li>
-      <li><a href="#indirmeler"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span class="lbl">İndirmeler</span><b class="count" id="nav-count"></b></a></li>
-      <li><a href="#kutuphane"><svg class="i" aria-hidden="true"><use href="#i-library"/></svg><span class="lbl">Kütüphane</span></a></li>
-      <li><a href="#studio"><svg class="i" aria-hidden="true"><use href="#i-studio"/></svg><span class="lbl">Studio</span></a></li>
-      <li><a href="#gecmis"><svg class="i" aria-hidden="true"><use href="#i-history"/></svg><span class="lbl">Geçmiş</span></a></li>
-      <li><a href="#eklentiler"><svg class="i" aria-hidden="true"><use href="#i-puzzle"/></svg><span class="lbl">Eklentiler</span></a></li>
-      <li class="last"><a href="#ayarlar"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Ayarlar</span></a></li>
+      <li><a href="#ana"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl" data-i18n="navigation.home">Home</span></a></li>
+      <li><a href="#indirmeler"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span class="lbl" data-i18n="navigation.downloads">Downloads</span><b class="count" id="nav-count"></b></a></li>
+      <li><a href="#kutuphane"><svg class="i" aria-hidden="true"><use href="#i-library"/></svg><span class="lbl" data-i18n="navigation.library">Library</span></a></li>
+      <li><a href="#studio"><svg class="i" aria-hidden="true"><use href="#i-studio"/></svg><span class="lbl" data-i18n="navigation.studio">Studio</span></a></li>
+      <li><a href="#gecmis"><svg class="i" aria-hidden="true"><use href="#i-history"/></svg><span class="lbl" data-i18n="navigation.history">History</span></a></li>
+      <li><a href="#eklentiler"><svg class="i" aria-hidden="true"><use href="#i-puzzle"/></svg><span class="lbl" data-i18n="navigation.extensions">Extensions</span></a></li>
+      <li class="last"><a href="#ayarlar"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl" data-i18n="navigation.settings">Settings</span></a></li>
     </ul>
   </nav>
   <div class="scrim" id="scrim" hidden></div>
@@ -106,29 +114,29 @@
     <!-- Ana ekran -->
     <section class="page" id="page-ana" aria-labelledby="t-ana">
       <header class="head">
-        <h1 id="t-ana" tabindex="-1">Yeni indirme</h1>
+        <h1 id="t-ana" tabindex="-1" data-i18n="download.title">New Download</h1>
         <div class="acts">
-          <button class="btn quiet" type="button" id="batch-open"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Toplu ekle</button>
+          <button class="btn quiet" type="button" id="batch-open"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span data-i18n="download.batch">Add Multiple Links</span></button>
         </div>
       </header>
 
       <form class="composer" id="composer" novalidate>
         <div class="linkrow">
           <svg class="i" aria-hidden="true"><use href="#i-link"/></svg>
-          <label class="vh" for="link">Medya bağlantısı</label>
-          <input id="link" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Video veya ses bağlantısını yapıştır" aria-describedby="link-msg link-tip">
-          <button class="btn" type="button" id="paste" title="Panodan yapıştır"><svg class="i" aria-hidden="true"><use href="#i-paste"/></svg>Yapıştır</button>
-          <button class="icon-btn" type="button" id="link-clear" aria-label="Bağlantıyı temizle" hidden><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+          <label class="vh" for="link" data-i18n="download.linkLabel">Media link</label>
+          <input id="link" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a video or audio link" aria-describedby="link-msg link-tip" data-i18n-attr="placeholder=download.linkPlaceholder">
+          <button class="btn" type="button" id="paste" title="Paste from clipboard" data-i18n-attr="title=download.pasteHint"><svg class="i" aria-hidden="true"><use href="#i-paste"/></svg><span data-i18n="download.paste">Paste Link</span></button>
+          <button class="icon-btn" type="button" id="link-clear" aria-label="Clear link" hidden data-i18n-attr="aria-label=download.clearLink"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
         <p class="msg bad" id="link-msg" role="alert"></p>
-        <p class="tip" id="link-tip" data-step="idle">Enter’a basarsan son profille iner. Kalite seçmek için önizlemeyi bekle.</p>
+        <p class="tip" id="link-tip" data-step="idle" data-i18n="download.tip">Press Enter to download with your last profile. Wait for the preview to choose the quality.</p>
 
         <div class="checking" data-step="checking" hidden>
           <div class="thumb big wait"><svg class="draw" aria-hidden="true"><use href="#w"/></svg></div>
           <div>
-            <h2>Bağlantı inceleniyor</h2>
+            <h2 data-i18n="download.checking">Checking Link</h2>
             <p class="muted" id="check-note"></p>
-            <button class="btn" type="button" id="check-stop">Vazgeç</button>
+            <button class="btn" type="button" id="check-stop" data-i18n="common.cancel">Cancel</button>
           </div>
         </div>
 
@@ -144,32 +152,32 @@
             </div>
           </div>
           <div class="opts">
-            <label class="line" id="list-row" hidden><span><b>Listenin tamamını indir</b><small id="list-note"></small></span><input class="switch" type="checkbox" role="switch" id="list-all" checked></label>
+            <label class="line" id="list-row" hidden><span><b data-i18n="preview.wholeList">Download the entire playlist</b><small id="list-note"></small></span><input class="switch" type="checkbox" role="switch" id="list-all" checked></label>
             <fieldset>
-              <legend>Biçim</legend>
+              <legend data-i18n="format.label">Format</legend>
               <div class="seg" id="fmt"></div>
             </fieldset>
             <fieldset>
-              <legend>Kalite</legend>
+              <legend data-i18n="quality.label">Quality</legend>
               <div class="tiles" id="quality"></div>
               <p class="tip" id="q-note" hidden></p>
             </fieldset>
             <div class="field">
-              <label for="folder">Kayıt klasörü</label>
+              <label for="folder" data-i18n="options.folder">Save folder</label>
               <div class="select"><select id="folder"></select><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></div>
             </div>
             <details class="more" data-step="ready">
-              <summary><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg>Diğer seçenekler</summary>
+              <summary><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg><span data-i18n="options.more">More options</span></summary>
               <div class="more-in">
                 <div class="pair" role="group" aria-labelledby="clip-t">
-                  <span id="clip-t"><b>Yalnızca bir kesit indir</b><small>Boş bırakırsan tamamı iner. Kesitler duraklatılamaz.</small></span>
-                  <label>Başlangıç<input id="clip-a" class="mono" inputmode="numeric" autocomplete="off" placeholder="00:00" aria-describedby="clip-msg"></label>
-                  <label>Bitiş<input id="clip-b" class="mono" inputmode="numeric" autocomplete="off" aria-describedby="clip-msg"></label>
+                  <span id="clip-t"><b data-i18n="options.clip">Download only a clip</b><small data-i18n="options.clipNote">Leave empty to download everything. Clips cannot be paused.</small></span>
+                  <label><span data-i18n="options.start">Start</span><input id="clip-a" class="mono" inputmode="numeric" autocomplete="off" placeholder="00:00" aria-describedby="clip-msg"></label>
+                  <label><span data-i18n="options.end">End</span><input id="clip-b" class="mono" inputmode="numeric" autocomplete="off" aria-describedby="clip-msg"></label>
                 </div>
                 <p class="msg bad" id="clip-msg" role="alert"></p>
-                <label class="line" data-only="mp4"><span><b>Altyazıları indir</b><small>Varsa Türkçe ve İngilizce</small></span><input class="switch" type="checkbox" role="switch" id="opt-subs"></label>
-                <label class="line" data-only="mp4"><span><b>Düzenlemeye uygun kaydet</b><small>H.264 ve AAC. Premiere Pro, DaVinci Resolve ve CapCut açar.</small></span><input class="switch" type="checkbox" role="switch" id="opt-edit"></label>
-                <label class="line"><span><b>Sponsorlu bölümleri çıkar</b><small>SponsorBlock verisini kullanır</small></span><input class="switch" type="checkbox" role="switch" id="opt-sponsor"></label>
+                <label class="line" data-only="mp4"><span><b data-i18n="options.subtitles">Download subtitles</b><small data-i18n="options.subtitlesNote">Turkish and English, if available</small></span><input class="switch" type="checkbox" role="switch" id="opt-subs"></label>
+                <label class="line" data-only="mp4"><span><b data-i18n="options.editable">Save for editing</b><small data-i18n="options.editableNote">H.264 and AAC. Opens in Premiere Pro, DaVinci Resolve and CapCut.</small></span><input class="switch" type="checkbox" role="switch" id="opt-edit"></label>
+                <label class="line"><span><b data-i18n="options.sponsors">Remove sponsored segments</b><small data-i18n="options.sponsorsNote">Uses SponsorBlock data</small></span><input class="switch" type="checkbox" role="switch" id="opt-sponsor"></label>
               </div>
             </details>
           </div>
@@ -177,90 +185,90 @@
 
         <footer class="c-foot" data-step="idle profile checking ready">
           <div class="c-sum">
-            <span class="muted" id="sum-label">Son kullanılan profil</span>
+            <span class="muted" id="sum-label" data-i18n="download.lastProfile">Last Used Profile</span>
             <output id="sum" for="fmt quality folder"></output>
-            <button class="btn quiet" type="button" id="profile-edit" aria-expanded="false" aria-controls="ready">Değiştir</button>
+            <button class="btn quiet" type="button" id="profile-edit" aria-expanded="false" aria-controls="ready" data-i18n="common.change">Change</button>
           </div>
-          <button class="btn primary big" type="submit" id="submit"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span>İndir</span></button>
+          <button class="btn primary big" type="submit" id="submit"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="download.start">Download</span></button>
         </footer>
       </form>
 
       <section class="active" aria-labelledby="t-active">
         <header class="subhead">
-          <h2 id="t-active" tabindex="-1">Aktif indirmeler</h2>
+          <h2 id="t-active" tabindex="-1" data-i18n="queue.activeTitle">Active Downloads</h2>
           <p class="muted" id="active-sum"></p>
-          <a class="btn quiet" href="#indirmeler">Kuyruğu aç</a>
+          <a class="btn quiet" href="#indirmeler" data-i18n="queue.open">Open Queue</a>
         </header>
         <ul class="rows" id="active"></ul>
-        <p class="blank" id="active-none" hidden>Süren indirme yok. Bir bağlantı eklediğinde ilerlemesi burada görünür.</p>
-        <p class="alarm" id="active-failed" hidden><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span></span><a class="btn" href="#indirmeler" data-focus="#g-failed">Göster</a></p>
+        <p class="blank" id="active-none" hidden data-i18n="queue.noneActive">No active downloads. When you add a link, its progress appears here.</p>
+        <p class="alarm" id="active-failed" hidden><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span></span><a class="btn" href="#indirmeler" data-focus="#g-failed" data-i18n="queue.show">Show</a></p>
       </section>
     </section>
 
     <!-- İndirmeler -->
     <section class="page" id="page-indirmeler" aria-labelledby="t-indirmeler" hidden>
       <header class="head">
-        <div><h1 id="t-indirmeler" tabindex="-1">İndirmeler</h1><p class="muted" id="queue-sum"></p></div>
+        <div><h1 id="t-indirmeler" tabindex="-1" data-i18n="navigation.downloads">Downloads</h1><p class="muted" id="queue-sum"></p></div>
         <div class="acts">
           <button class="btn" type="button" id="hold"></button>
-          <a class="btn primary" href="#ana" id="queue-add"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg>Bağlantı ekle</a>
+          <a class="btn primary" href="#ana" id="queue-add"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg><span data-i18n="queue.addLink">Add Link</span></a>
         </div>
       </header>
       <section class="group" data-group="running" aria-labelledby="g-running">
-        <header class="subhead"><h2 id="g-running">Aktif</h2><span class="n"></span></header>
+        <header class="subhead"><h2 id="g-running" data-i18n="queue.active">Active</h2><span class="n"></span></header>
         <ul class="cards"></ul>
       </section>
       <section class="group" data-group="failed" aria-labelledby="g-failed">
-        <header class="subhead"><h2 id="g-failed" tabindex="-1">Başarısız</h2><span class="n"></span></header>
+        <header class="subhead"><h2 id="g-failed" tabindex="-1" data-i18n="queue.failed">Failed</h2><span class="n"></span></header>
         <ul class="cards"></ul>
       </section>
       <section class="group" data-group="waiting" aria-labelledby="g-waiting">
-        <header class="subhead"><h2 id="g-waiting">Sırada</h2><span class="n"></span><button class="btn quiet" type="button" id="clear-waiting">Sırayı temizle</button></header>
+        <header class="subhead"><h2 id="g-waiting" data-i18n="queue.pending">Queued</h2><span class="n"></span><button class="btn quiet" type="button" id="clear-waiting" data-i18n="queue.clearPending">Clear Queue</button></header>
         <ul class="rows"></ul>
       </section>
       <section class="group" data-group="done" aria-labelledby="g-done">
-        <header class="subhead"><h2 id="g-done">Tamamlandı</h2><span class="n"></span><button class="btn quiet" type="button" id="clear-done">Listeyi temizle</button></header>
+        <header class="subhead"><h2 id="g-done" data-i18n="queue.completed">Completed</h2><span class="n"></span><button class="btn quiet" type="button" id="clear-done" data-i18n="queue.clearCompleted">Clear List</button></header>
         <ul class="rows"></ul>
       </section>
       <div class="empty" id="queue-empty" hidden>
         <svg aria-hidden="true"><use href="#echo"/></svg>
-        <h2>Kuyruk boş</h2>
-        <p>Ana ekrana bir bağlantı yapıştırdığında indirmeler burada sıralanır.</p>
-        <a class="btn primary" href="#ana">Bağlantı ekle</a>
+        <h2 data-i18n="queue.empty">Queue Is Empty</h2>
+        <p data-i18n="queue.emptyText">Paste a link on the Home screen and its download is listed here.</p>
+        <a class="btn primary" href="#ana" data-i18n="queue.addLink">Add Link</a>
       </div>
     </section>
 
     <!-- Kütüphane -->
     <section class="page" id="page-kutuphane" aria-labelledby="t-kutuphane" hidden>
-      <header class="head"><div><h1 id="t-kutuphane" tabindex="-1">Kütüphane</h1><p class="muted" id="lib-sum"></p></div></header>
+      <header class="head"><div><h1 id="t-kutuphane" tabindex="-1" data-i18n="navigation.library">Library</h1><p class="muted" id="lib-sum"></p></div></header>
       <div class="tools" id="lib-tools">
-        <div class="search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><label class="vh" for="lib-q">Kütüphanede ara</label><input type="search" id="lib-q" placeholder="Dosya veya kanal ara" autocomplete="off"></div>
+        <div class="search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><label class="vh" for="lib-q" data-i18n="library.search">Search library</label><input type="search" id="lib-q" placeholder="Search files or channels" autocomplete="off" data-i18n-attr="placeholder=library.searchPlaceholder"></div>
         <fieldset class="seg" id="lib-kind">
-          <legend class="vh">Tür</legend>
-          <label><input type="radio" name="lib-kind" value="" checked><span>Tümü</span></label>
-          <label><input type="radio" name="lib-kind" value="video"><span>Video</span></label>
-          <label><input type="radio" name="lib-kind" value="audio"><span>Ses</span></label>
+          <legend class="vh" data-i18n="library.kind">Type</legend>
+          <label><input type="radio" name="lib-kind" value="" checked><span data-i18n="library.all">All</span></label>
+          <label><input type="radio" name="lib-kind" value="video"><span data-i18n="library.video">Video</span></label>
+          <label><input type="radio" name="lib-kind" value="audio"><span data-i18n="library.audio">Audio</span></label>
         </fieldset>
-        <div class="select"><label class="vh" for="lib-sort">Sırala</label><select id="lib-sort"><option value="new">En yeni</option><option value="name">Ada göre</option><option value="size">Boyuta göre</option></select><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+        <div class="select"><label class="vh" for="lib-sort" data-i18n="library.sort">Sort</label><select id="lib-sort"><option value="new" data-i18n="library.newest">Newest</option><option value="name" data-i18n="library.byName">By Name</option><option value="size" data-i18n="library.bySize">By Size</option></select><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></div>
       </div>
       <section id="lib-files">
-        <h2 class="vh">Dosyalar</h2>
+        <h2 class="vh" data-i18n="library.files">Files</h2>
         <ul class="shelf" id="shelf"></ul>
         <p class="blank" id="lib-none" role="status" hidden></p>
       </section>
       <div class="empty" id="lib-empty" hidden>
         <svg aria-hidden="true"><use href="#echo"/></svg>
-        <h2>Kütüphane boş</h2>
-        <p>İndirdiğin video ve sesler burada toplanır.</p>
-        <a class="btn primary" href="#ana">Bağlantı ekle</a>
+        <h2 data-i18n="library.empty">Library Is Empty</h2>
+        <p data-i18n="library.emptyText">Videos and audio you download are collected here.</p>
+        <a class="btn primary" href="#ana" data-i18n="queue.addLink">Add Link</a>
       </div>
     </section>
 
     <!-- Studio -->
     <section class="page" id="page-studio" aria-labelledby="t-studio" hidden>
       <header class="head">
-        <div><h1 id="t-studio" tabindex="-1">Studio</h1><p class="muted" id="studio-file"></p></div>
-        <div class="acts"><button class="btn" type="button" id="studio-other"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg>Başka dosya aç</button></div>
+        <div><h1 id="t-studio" tabindex="-1" data-i18n="navigation.studio">Studio</h1><p class="muted" id="studio-file"></p></div>
+        <div class="acts"><button class="btn" type="button" id="studio-other"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg><span data-i18n="studio.otherFile">Open Another File</span></button></div>
       </header>
       <form class="studio" id="editor" novalidate>
         <div>
@@ -272,57 +280,57 @@
           <div class="timeline" id="timeline">
             <div class="film" id="film" aria-hidden="true"></div>
             <i class="kept" aria-hidden="true"></i>
-            <input type="range" id="cut-a" min="0" step="any" aria-label="Kesit başlangıcı">
-            <input type="range" id="cut-b" min="0" step="any" aria-label="Kesit bitişi">
+            <input type="range" id="cut-a" min="0" step="any" aria-label="Clip start" data-i18n-attr="aria-label=studio.clipStart">
+            <input type="range" id="cut-b" min="0" step="any" aria-label="Clip end" data-i18n-attr="aria-label=studio.clipEnd">
             <i class="head-mark" aria-hidden="true"></i>
           </div>
         </div>
         <div class="tool">
           <fieldset class="seg" id="st-tool">
-            <legend class="vh">İşlem</legend>
-            <label><input type="radio" name="st-tool" value="cut" checked><span>Kes</span></label>
-            <label data-only="video"><input type="radio" name="st-tool" value="convert"><span>Dönüştür</span></label>
-            <label><input type="radio" name="st-tool" value="audio"><span>Ses çıkar</span></label>
+            <legend class="vh" data-i18n="studio.tool">Tool</legend>
+            <label><input type="radio" name="st-tool" value="cut" checked><span data-i18n="studio.trim">Trim</span></label>
+            <label data-only="video"><input type="radio" name="st-tool" value="convert"><span data-i18n="studio.convert">Convert</span></label>
+            <label><input type="radio" name="st-tool" value="audio"><span data-i18n="studio.extract">Extract Audio</span></label>
           </fieldset>
 
           <div class="stack" data-tool="cut">
             <div class="two">
-              <div class="field"><label for="st-a">Başlangıç</label><input id="st-a" class="mono" inputmode="numeric" autocomplete="off" aria-describedby="st-msg"></div>
-              <div class="field"><label for="st-b">Bitiş</label><input id="st-b" class="mono" inputmode="numeric" autocomplete="off" aria-describedby="st-msg"></div>
+              <div class="field"><label for="st-a" data-i18n="options.start">Start</label><input id="st-a" class="mono" inputmode="numeric" autocomplete="off" aria-describedby="st-msg"></div>
+              <div class="field"><label for="st-b" data-i18n="options.end">End</label><input id="st-b" class="mono" inputmode="numeric" autocomplete="off" aria-describedby="st-msg"></div>
             </div>
             <p class="msg bad" id="st-msg" role="alert"></p>
             <fieldset class="choices">
-              <legend>Kesim yöntemi</legend>
-              <label><input type="radio" name="st-mode" value="fast" checked><span><b>Hızlı</b><small>Yeniden kodlamaz. Başlangıç en yakın ana kareye kayabilir.</small></span></label>
-              <label><input type="radio" name="st-mode" value="exact"><span><b>Tam karede</b><small>Yeniden kodlar, daha uzun sürer.</small></span></label>
+              <legend data-i18n="studio.method">Trim method</legend>
+              <label><input type="radio" name="st-mode" value="fast" checked><span><b data-i18n="studio.fast">Fast</b><small data-i18n="studio.fastNote">Does not re-encode. The start may shift to the nearest keyframe.</small></span></label>
+              <label><input type="radio" name="st-mode" value="exact"><span><b data-i18n="studio.exact">Frame-accurate</b><small data-i18n="studio.exactNote">Re-encodes and takes longer.</small></span></label>
             </fieldset>
           </div>
 
           <div class="stack" data-tool="convert" hidden>
-            <div class="field"><label for="st-type">Biçim</label><div class="select"><select id="st-type"><option value="mp4">MP4 (H.264 ve AAC)</option><option value="mkv">MKV</option><option value="webm">WebM (VP9 ve Opus)</option></select><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></div></div>
-            <div class="field"><label for="st-res">Çözünürlük</label><div class="select"><select id="st-res"></select><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></div></div>
+            <div class="field"><label for="st-type" data-i18n="format.label">Format</label><div class="select"><select id="st-type"><option value="mp4" data-i18n="studio.typeMp4">MP4 (H.264 and AAC)</option><option value="mkv">MKV</option><option value="webm" data-i18n="studio.typeWebm">WebM (VP9 and Opus)</option></select><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></div></div>
+            <div class="field"><label for="st-res" data-i18n="studio.resolution">Resolution</label><div class="select"><select id="st-res"></select><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></div></div>
             <fieldset class="choices">
-              <legend>Öncelik</legend>
-              <label><input type="radio" name="st-crf" value="1" checked><span><b>Kaliteyi koru</b></span></label>
-              <label><input type="radio" name="st-crf" value="0.55"><span><b>Dosyayı küçült</b></span></label>
+              <legend data-i18n="studio.priority">Priority</legend>
+              <label><input type="radio" name="st-crf" value="1" checked><span><b data-i18n="studio.keepQuality">Keep the quality</b></span></label>
+              <label><input type="radio" name="st-crf" value="0.55"><span><b data-i18n="studio.shrink">Reduce the file size</b></span></label>
             </fieldset>
           </div>
 
           <div class="stack" data-tool="audio" hidden>
-            <div class="field"><label for="st-audio">Biçim</label><div class="select"><select id="st-audio"><option value="mp3-320">MP3, 320 kbps</option><option value="mp3-192">MP3, 192 kbps</option><option value="mp3-128">MP3, 128 kbps</option><option value="wav-1536">WAV, kayıpsız</option></select><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></div></div>
+            <div class="field"><label for="st-audio" data-i18n="format.label">Format</label><div class="select"><select id="st-audio"><option value="mp3-320">MP3, 320 kbps</option><option value="mp3-192">MP3, 192 kbps</option><option value="mp3-128">MP3, 128 kbps</option><option value="wav-1536" data-i18n="studio.audioWav">WAV, lossless</option></select><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></div></div>
           </div>
 
-          <div class="field"><label for="st-name">Yeni dosyanın adı</label><div class="suffix"><input id="st-name" autocomplete="off" spellcheck="false"><span class="mono" id="st-ext"></span></div></div>
+          <div class="field"><label for="st-name" data-i18n="studio.name">New file name</label><div class="suffix"><input id="st-name" autocomplete="off" spellcheck="false"><span class="mono" id="st-ext"></span></div></div>
           <p class="muted" id="st-sum" role="status"></p>
-          <button class="btn primary big" type="submit">Dışa aktar</button>
-          <p class="tip">Özgün dosya değişmez.</p>
+          <button class="btn primary big" type="submit" data-i18n="studio.export">Export</button>
+          <p class="tip" data-i18n="studio.untouched">Your original file stays unchanged.</p>
         </div>
       </form>
       <div class="picker" id="studio-pick" hidden>
-        <p class="muted">Kesmek, dönüştürmek veya sesini çıkarmak için bir dosya seç.</p>
-        <button class="btn" type="button" id="studio-disk"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg>Bilgisayardan seç</button>
+        <p class="muted" data-i18n="studio.pick">Choose a file to trim or convert, or extract audio from it.</p>
+        <button class="btn" type="button" id="studio-disk"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg><span data-i18n="studio.fromDisk">Choose from Computer</span></button>
         <section id="studio-files">
-          <h2>Kütüphaneden</h2>
+          <h2 data-i18n="studio.fromLibrary">From the Library</h2>
           <ul class="shelf" id="studio-recent"></ul>
         </section>
       </div>
@@ -331,107 +339,108 @@
     <!-- Geçmiş -->
     <section class="page" id="page-gecmis" aria-labelledby="t-gecmis" hidden>
       <header class="head">
-        <div><h1 id="t-gecmis" tabindex="-1">Geçmiş</h1><p class="muted" id="hist-sum"></p></div>
-        <div class="acts"><button class="btn" type="button" id="hist-clear"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg>Geçmişi temizle</button></div>
+        <div><h1 id="t-gecmis" tabindex="-1" data-i18n="navigation.history">History</h1><p class="muted" id="hist-sum"></p></div>
+        <div class="acts"><button class="btn" type="button" id="hist-clear"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg><span data-i18n="history.clear">Clear History</span></button></div>
       </header>
       <div class="tools" id="hist-tools">
-        <div class="search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><label class="vh" for="hist-q">Geçmişte ara</label><input type="search" id="hist-q" placeholder="Geçmişte ara" autocomplete="off"></div>
+        <div class="search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><label class="vh" for="hist-q" data-i18n="history.search">Search history</label><input type="search" id="hist-q" placeholder="Search history" autocomplete="off" data-i18n-attr="placeholder=history.search"></div>
         <fieldset class="seg" id="hist-kind">
-          <legend class="vh">Sonuç</legend>
-          <label><input type="radio" name="hist-kind" value="" checked><span>Tümü</span></label>
-          <label><input type="radio" name="hist-kind" value="done"><span>Tamamlanan</span></label>
-          <label><input type="radio" name="hist-kind" value="other"><span>Yarım kalan</span></label>
+          <legend class="vh" data-i18n="history.result">Result</legend>
+          <label><input type="radio" name="hist-kind" value="" checked><span data-i18n="history.all">All</span></label>
+          <label><input type="radio" name="hist-kind" value="done"><span data-i18n="history.completed">Completed</span></label>
+          <label><input type="radio" name="hist-kind" value="other"><span data-i18n="history.unfinished">Incomplete</span></label>
         </fieldset>
       </div>
       <table class="hist" id="hist">
-        <thead><tr><th scope="col">Dosya</th><th scope="col">Biçim</th><th scope="col">Boyut</th><th scope="col">Sonuç</th><th scope="col">Saat</th><th scope="col"><span class="vh">İşlemler</span></th></tr></thead>
+        <thead><tr><th scope="col" data-i18n="history.file">File</th><th scope="col" data-i18n="format.label">Format</th><th scope="col" data-i18n="history.size">Size</th><th scope="col" data-i18n="history.result">Result</th><th scope="col" data-i18n="history.time">Time</th><th scope="col"><span class="vh" data-i18n="history.actions">Actions</span></th></tr></thead>
       </table>
       <p class="blank" id="hist-none" role="status" hidden></p>
       <div class="empty" id="hist-empty" hidden>
         <svg aria-hidden="true"><use href="#echo"/></svg>
-        <h2>Geçmiş boş</h2>
-        <p>Tamamlanan, yarım kalan ve iptal edilen indirmeler burada listelenir.</p>
+        <h2 data-i18n="history.empty">History Is Empty</h2>
+        <p data-i18n="history.emptyText">Completed, unfinished and cancelled downloads are listed here.</p>
       </div>
     </section>
 
     <!-- Eklentiler -->
     <section class="page slim" id="page-eklentiler" aria-labelledby="t-eklentiler" hidden>
-      <header class="head"><div><h1 id="t-eklentiler" tabindex="-1">Eklentiler</h1></div></header>
-      <h2>Tarayıcı eklentisi</h2>
-      <p class="muted lead">Tarayıcıda açık olan videoyu tek tıkla VYWO’ya gönderir.</p>
+      <header class="head"><div><h1 id="t-eklentiler" tabindex="-1" data-i18n="navigation.extensions">Extensions</h1></div></header>
+      <h2 data-i18n="extensions.browser">Browser Extension</h2>
+      <p class="muted lead" data-i18n="extensions.browserText">Sends the video that is open in your browser to VYWO with one click.</p>
       <div class="panel">
-        <div class="line"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span><b>Chrome</b><small>Son bağlantı 12 dakika önce, example.org</small></span><span class="tag ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Bağlı</span></div>
+        <div class="line"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span><b>Chrome</b><small data-i18n="extensions.lastSeen">Last connected 12 minutes ago, example.org</small></span><span class="tag ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="extensions.connected">Connected</span></span></div>
         <details class="line-more">
-          <summary><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span><b>Edge</b><small>Bağlı değil</small></span><span class="open-t">Kurulum adımları</span><svg class="i turn" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <summary><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span><b>Edge</b><small data-i18n="extensions.notConnected">Not connected</small></span><span class="open-t" data-i18n="extensions.steps">Setup steps</span><svg class="i turn" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
           <ol>
-            <li>Edge’de <code>edge://extensions</code> adresini aç. <button class="btn quiet" type="button" data-copy="edge://extensions">Adresi kopyala</button></li>
-            <li>Geliştirici modunu aç.</li>
-            <li>“Paketlenmemiş öğe yükle” ile VYWO eklenti klasörünü seç. <button class="btn quiet" type="button" data-stub="Eklenti klasörü Dosya Gezgini’nde açılır.">Klasörü aç</button></li>
+            <li><span data-i18n="extensions.stepOpen">In <span data-i18n-slot="browser">Edge</span>, open <code data-i18n-slot="address">edge://extensions</code>.</span> <button class="btn quiet" type="button" data-copy="edge://extensions" data-i18n="extensions.copyAddress">Copy Address</button></li>
+            <li data-i18n="extensions.stepDeveloper">Turn on developer mode.</li>
+            <li><span data-i18n="extensions.stepLoad">Choose the VYWO extension folder with “Load unpacked”.</span> <button class="btn quiet" type="button" data-stub="extensions.folderNote" data-i18n="extensions.openFolder">Open Folder</button></li>
           </ol>
         </details>
         <details class="line-more">
-          <summary><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span><b>Brave</b><small>Bağlı değil</small></span><span class="open-t">Kurulum adımları</span><svg class="i turn" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <summary><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span><b>Brave</b><small data-i18n="extensions.notConnected">Not connected</small></span><span class="open-t" data-i18n="extensions.steps">Setup steps</span><svg class="i turn" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
           <ol>
-            <li>Brave’de <code>brave://extensions</code> adresini aç. <button class="btn quiet" type="button" data-copy="brave://extensions">Adresi kopyala</button></li>
-            <li>Geliştirici modunu aç.</li>
-            <li>“Paketlenmemiş öğe yükle” ile VYWO eklenti klasörünü seç. <button class="btn quiet" type="button" data-stub="Eklenti klasörü Dosya Gezgini’nde açılır.">Klasörü aç</button></li>
+            <li><span data-i18n="extensions.stepOpen">In <span data-i18n-slot="browser">Brave</span>, open <code data-i18n-slot="address">brave://extensions</code>.</span> <button class="btn quiet" type="button" data-copy="brave://extensions" data-i18n="extensions.copyAddress">Copy Address</button></li>
+            <li data-i18n="extensions.stepDeveloper">Turn on developer mode.</li>
+            <li><span data-i18n="extensions.stepLoad">Choose the VYWO extension folder with “Load unpacked”.</span> <button class="btn quiet" type="button" data-stub="extensions.folderNote" data-i18n="extensions.openFolder">Open Folder</button></li>
           </ol>
         </details>
-        <label class="line"><span><b>Gelen bağlantıyı sormadan indir</b><small>Kapalıysa bağlantı ana ekrana gelir, kaliteyi sen seçersin.</small></span><input class="switch" type="checkbox" role="switch" id="set-auto" checked></label>
-        <div class="line"><span><b>Yerel köprü</b><small>Eklenti uygulamaya <span class="mono">127.0.0.1:47892</span> üzerinden ulaşır. Dışarıya açık değildir.</small></span><span class="tag ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Açık</span></div>
+        <label class="line"><span><b data-i18n="extensions.auto">Download incoming links without asking</b><small data-i18n="extensions.autoNote">When off, the link opens on the Home screen and you choose the quality.</small></span><input class="switch" type="checkbox" role="switch" id="set-auto" checked></label>
+        <div class="line"><span><b data-i18n="extensions.bridge">Local bridge</b><small data-i18n="extensions.bridgeNote">The extension reaches the app through <span class="mono" data-i18n-slot="address">127.0.0.1:47892</span>. It is not open to other devices.</small></span><span class="tag ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="extensions.on">On</span></span></div>
       </div>
 
-      <h2>Site eklentileri</h2>
-      <p class="muted lead">yt-dlp’nin tanımadığı siteler için Python dosyaları. Klasördeki değişiklikler uygulama yeniden başlayınca yüklenir.</p>
+      <h2 data-i18n="extensions.sites">Site Extensions</h2>
+      <p class="muted lead" data-i18n="extensions.sitesText">Python files for sites that yt-dlp does not support. Changes in the folder are loaded when the app restarts.</p>
       <div class="panel">
-        <div class="line"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg><span><b class="mono">belgesel_arsivi.py</b><small>belgesel.example</small></span><span class="tag ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Yüklendi</span></div>
-        <div class="line"><span><b>Eklenti klasörü</b><small class="mono">yt_dlp_plugins\extractor</small></span><button class="btn" type="button" data-stub="Site eklentileri klasörü Dosya Gezgini’nde açılır.">Klasörü aç</button></div>
+        <div class="line"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg><span><b class="mono">belgesel_arsivi.py</b><small>belgesel.example</small></span><span class="tag ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="extensions.loaded">Loaded</span></span></div>
+        <div class="line"><span><b data-i18n="extensions.folder">Extension folder</b><small class="mono">yt_dlp_plugins\extractor</small></span><button class="btn" type="button" data-stub="extensions.sitesFolderNote" data-i18n="extensions.openFolder">Open Folder</button></div>
       </div>
     </section>
 
     <!-- Ayarlar -->
     <section class="page slim" id="page-ayarlar" aria-labelledby="t-ayarlar" hidden>
-      <header class="head"><div><h1 id="t-ayarlar" tabindex="-1">Ayarlar</h1></div></header>
+      <header class="head"><div><h1 id="t-ayarlar" tabindex="-1" data-i18n="common.settings">Settings</h1></div></header>
 
-      <h2>İndirme</h2>
+      <h2 data-i18n="settings.downloads">Downloads</h2>
       <div class="panel">
-        <div class="line"><span><label for="set-folder"><b>Kayıt klasörü</b></label><small id="set-space"></small></span><div class="select"><select id="set-folder"></select><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></div></div>
-        <div class="line"><span id="par-t"><b>Aynı anda indirme</b><small>Fazlası sırada bekler.</small></span><div class="seg" role="radiogroup" aria-labelledby="par-t">
+        <div class="line"><span><label for="set-folder"><b data-i18n="options.folder">Save folder</b></label><small id="set-space"></small></span><div class="select"><select id="set-folder"></select><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></div></div>
+        <div class="line"><span id="par-t"><b data-i18n="settings.parallel">Simultaneous downloads</b><small data-i18n="settings.parallelNote">The rest wait in the queue.</small></span><div class="seg" role="radiogroup" aria-labelledby="par-t">
           <label><input type="radio" name="set-parallel" value="1"><span>1</span></label>
           <label><input type="radio" name="set-parallel" value="2" checked><span>2</span></label>
           <label><input type="radio" name="set-parallel" value="3"><span>3</span></label>
           <label><input type="radio" name="set-parallel" value="4"><span>4</span></label>
         </div></div>
-        <div class="line"><span><label for="set-rate"><b>Toplam hız sınırı</b></label><small>Süren indirmeler arasında eşit paylaşılır.</small></span><div class="select"><select id="set-rate"><option value="0">Sınırsız</option><option value="1">1 MB/s</option><option value="2">2 MB/s</option><option value="5">5 MB/s</option><option value="10">10 MB/s</option><option value="20">20 MB/s</option><option value="50">50 MB/s</option></select><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></div></div>
-        <div class="line"><span><label for="set-parts"><b>Paralel parça</b></label><small id="parts-note">Bir dosyanın aynı anda inen parça sayısı.</small></span><span class="slide"><input type="range" id="set-parts" min="1" max="16" value="8"><output class="mono" for="set-parts" id="parts-out">8</output></span></div>
-        <div class="line"><span><label for="set-cookies"><b>Tarayıcı çerezleri</b></label><small>Giriş veya yaş doğrulaması isteyen videolar için seçtiğin tarayıcının oturumunu kullanır.</small></span><div class="select"><select id="set-cookies"><option value="">Kullanma</option><option value="chrome">Chrome</option><option value="edge">Edge</option><option value="brave">Brave</option><option value="firefox">Firefox</option></select><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></div></div>
+        <div class="line"><span><label for="set-rate"><b data-i18n="settings.rate">Total speed limit</b></label><small data-i18n="settings.rateNote">Shared equally between active downloads.</small></span><div class="select"><select id="set-rate"><option value="0" data-i18n="settings.unlimited">Unlimited</option><option value="1">1 MB/s</option><option value="2">2 MB/s</option><option value="5">5 MB/s</option><option value="10">10 MB/s</option><option value="20">20 MB/s</option><option value="50">50 MB/s</option></select><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></div></div>
+        <div class="line"><span><label for="set-parts"><b data-i18n="settings.parts">Parallel parts</b></label><small id="parts-note" data-i18n="settings.partsNote">Number of parts of one file that download at the same time.</small></span><span class="slide"><input type="range" id="set-parts" min="1" max="16" value="8"><output class="mono" for="set-parts" id="parts-out">8</output></span></div>
+        <div class="line"><span><label for="set-cookies"><b data-i18n="settings.cookies">Browser cookies</b></label><small data-i18n="settings.cookiesNote">Uses the session of the chosen browser for videos that require sign-in or age verification.</small></span><div class="select"><select id="set-cookies"><option value="" data-i18n="settings.cookiesOff">Do not use</option><option value="chrome">Chrome</option><option value="edge">Edge</option><option value="brave">Brave</option><option value="firefox">Firefox</option></select><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></div></div>
       </div>
 
-      <h2>Görünüm</h2>
+      <h2 data-i18n="settings.appearance">Appearance</h2>
       <div class="panel">
-        <div class="line"><span id="theme-t"><b>Tema</b></span><div class="seg" role="radiogroup" aria-labelledby="theme-t">
-          <label><input type="radio" name="set-theme" value="system"><span>Sistem</span></label>
-          <label><input type="radio" name="set-theme" value="light"><span>Açık</span></label>
-          <label><input type="radio" name="set-theme" value="dark"><span>Koyu</span></label>
+        <div class="line"><span id="theme-t"><b data-i18n="theme.label">Theme</b></span><div class="seg" role="radiogroup" aria-labelledby="theme-t">
+          <label><input type="radio" name="set-theme" value="system"><span data-i18n="theme.system">System</span></label>
+          <label><input type="radio" name="set-theme" value="light"><span data-i18n="theme.light">Light</span></label>
+          <label><input type="radio" name="set-theme" value="dark"><span data-i18n="theme.dark">Dark</span></label>
         </div></div>
-        <label class="line"><span><b>Geçiş animasyonları</b><small>Windows’ta animasyonlar kapalıysa burada da kapanır.</small></span><input class="switch" type="checkbox" role="switch" id="set-motion" checked></label>
+        <div class="line"><span><label for="set-language"><b data-i18n="settings.language">Language / Dil</b></label></span><div class="select"><select id="set-language"></select><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></div></div>
+        <label class="line"><span><b data-i18n="settings.motion">Transition animations</b><small data-i18n="settings.motionNote">Also off when animations are off in Windows.</small></span><input class="switch" type="checkbox" role="switch" id="set-motion" checked></label>
       </div>
 
-      <h2>Uygulama</h2>
+      <h2 data-i18n="settings.app">App</h2>
       <div class="panel">
-        <label class="line"><span><b>Kapatınca tepsiye küçült</b><small>İndirmeler arka planda sürer.</small></span><input class="switch" type="checkbox" role="switch" id="set-tray"></label>
-        <div class="line"><span><b>yt-dlp</b><small id="ytdlp-note" role="status">Sürüm 2026.12.15. Siteler değiştikçe güncellenmesi gerekir.</small></span><button class="btn" type="button" id="ytdlp-update">Güncelle</button></div>
-        <div class="line"><span><b>FFmpeg</b><small>Birleştirme, dönüştürme ve Studio için gerekli.</small></span><span class="tag ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Hazır</span></div>
-        <div class="line"><span><b>Günlük</b><small>Hata bildirirken bu kaydı ekleyebilirsin.</small></span><button class="btn" type="button" id="log-open">Günlüğü aç</button></div>
+        <label class="line"><span><b data-i18n="settings.tray">Minimize to tray when closed</b><small data-i18n="settings.trayNote">Downloads continue in the background.</small></span><input class="switch" type="checkbox" role="switch" id="set-tray"></label>
+        <div class="line"><span><b>yt-dlp</b><small id="ytdlp-note" role="status" data-i18n="settings.ytdlpNote">Version 2026.12.15. Needs updates as sites change.</small></span><button class="btn" type="button" id="ytdlp-update" data-i18n="settings.update">Update</button></div>
+        <div class="line"><span><b>FFmpeg</b><small data-i18n="settings.ffmpegNote">Required for merging, converting and Studio.</small></span><span class="tag ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="settings.ready">Ready</span></span></div>
+        <div class="line"><span><b data-i18n="settings.log">Log</b><small data-i18n="settings.logNote">You can attach this record when you report an error.</small></span><button class="btn" type="button" id="log-open" data-i18n="settings.openLog">Open Log</button></div>
       </div>
     </section>
   </main>
 
   <footer class="status" id="status">
     <a href="#indirmeler" id="st-flow"></a>
-    <a class="wide-only" href="#eklentiler"><i class="dot"></i>Eklenti bağlı</a>
+    <a class="wide-only" href="#eklentiler"><i class="dot"></i><span data-i18n="status.extension">Extension connected</span></a>
     <span class="wide-only" id="st-disk"></span>
-    <button type="button" class="proto" popovertarget="scenarios"><svg class="i" aria-hidden="true"><use href="#i-flask"/></svg>Senaryolar</button>
+    <button type="button" class="proto" popovertarget="scenarios"><svg class="i" aria-hidden="true"><use href="#i-flask"/></svg><span data-i18n="demo.button">Scenarios</span></button>
   </footer>
 </div>
 
@@ -439,34 +448,34 @@
 <p class="vh" id="live" role="status"></p>
 
 <div class="scenarios" id="scenarios" role="dialog" aria-labelledby="sc-t" popover>
-  <h2 id="sc-t">Prototip senaryoları</h2>
-  <p class="muted">Uygulamanın parçası değildir. Örnek verilerle çalışır, dosya indirmez.</p>
-  <h3>Bağlantı</h3>
-  <button type="button" data-link="https://example.org/alpler">Video</button>
-  <button type="button" data-link="https://example.org/dogu-ekspresi">Seçili kalitesi olmayan video</button>
-  <button type="button" data-link="https://ses.example/bolum-42">Yalnızca ses</button>
-  <button type="button" data-link="https://example.org/liste/evde-kahve">Oynatma listesi</button>
-  <button type="button" data-link="alpler videosu">Geçersiz bağlantı</button>
-  <button type="button" data-link="https://example.org/iletisim">Medya bulunmayan sayfa</button>
-  <button type="button" data-link="https://example.org/uyelere-ozel/dalis">Giriş isteyen video</button>
-  <button type="button" data-link="https://example.org/kapadokya">Yarıda kesilen indirme</button>
-  <h3>Durum</h3>
-  <button type="button" id="sc-extension">Eklentiden bağlantı gelsin</button>
-  <button type="button" id="sc-empty">Tüm ekranları boşalt</button>
-  <button type="button" id="sc-reset">Örnek veriye dön</button>
+  <h2 id="sc-t" data-i18n="demo.title">Prototype Scenarios</h2>
+  <p class="muted" data-i18n="demo.note">Not part of the app. It runs on sample data and downloads no files.</p>
+  <h3 data-i18n="demo.link">Link</h3>
+  <button type="button" data-link="https://example.org/alpler" data-i18n="library.video">Video</button>
+  <button type="button" data-link="https://example.org/dogu-ekspresi" data-i18n="demo.missingQuality">Video without the selected quality</button>
+  <button type="button" data-link="https://ses.example/bolum-42" data-i18n="preview.audioOnly">Audio only</button>
+  <button type="button" data-link="https://example.org/liste/evde-kahve" data-i18n="demo.playlist">Playlist</button>
+  <button type="button" data-link="alpler videosu" data-i18n="demo.invalid">Invalid link</button>
+  <button type="button" data-link="https://example.org/iletisim" data-i18n="demo.noMedia">Page without media</button>
+  <button type="button" data-link="https://example.org/uyelere-ozel/dalis" data-i18n="demo.login">Video that requires sign-in</button>
+  <button type="button" data-link="https://example.org/kapadokya" data-i18n="demo.interrupted">Interrupted download</button>
+  <h3 data-i18n="demo.state">State</h3>
+  <button type="button" id="sc-extension" data-i18n="demo.fromExtension">Receive a link from the extension</button>
+  <button type="button" id="sc-empty" data-i18n="demo.clear">Empty all screens</button>
+  <button type="button" id="sc-reset" data-i18n="demo.reset">Restore sample data</button>
 </div>
 
 <dialog id="batch" aria-labelledby="batch-t">
   <form method="dialog">
-    <h2 id="batch-t">Toplu ekle</h2>
-    <label for="batch-text">Her satıra bir bağlantı yaz.</label>
+    <h2 id="batch-t" data-i18n="download.batch">Add Multiple Links</h2>
+    <label for="batch-text" data-i18n="batch.label">Enter one link per line.</label>
     <textarea id="batch-text" rows="7" spellcheck="false" placeholder="https://…"></textarea>
     <p class="muted" id="batch-note" role="status"></p>
     <footer>
-      <label class="btn file">.txt dosyası seç<input type="file" id="batch-file" accept=".txt,text/plain"></label>
+      <label class="btn file"><span data-i18n="batch.pickFile">Choose .txt File</span><input type="file" id="batch-file" accept=".txt,text/plain"></label>
       <span class="gap"></span>
-      <button class="btn" value="cancel">Vazgeç</button>
-      <button class="btn primary" value="ok" id="batch-ok">Kuyruğa ekle</button>
+      <button class="btn" value="cancel" data-i18n="common.cancel">Cancel</button>
+      <button class="btn primary" value="ok" id="batch-ok" data-i18n="download.enqueue">Add to Queue</button>
     </footer>
   </form>
 </dialog>
@@ -481,16 +490,17 @@
 
 <dialog id="logbox" aria-labelledby="log-t">
   <form method="dialog">
-    <h2 id="log-t">Günlük</h2>
+    <h2 id="log-t" data-i18n="settings.log">Log</h2>
     <pre class="mono" id="log-text" role="region" tabindex="0" aria-labelledby="log-t"></pre>
     <footer>
-      <button class="btn" type="button" id="log-copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Kopyala</button>
+      <button class="btn" type="button" id="log-copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="common.copy">Copy</span></button>
       <span class="gap"></span>
-      <button class="btn primary" value="ok">Kapat</button>
+      <button class="btn primary" value="ok" data-i18n="common.close">Close</button>
     </footer>
   </form>
 </dialog>
 
+<script>VYWO_I18N.apply();</script>
 <script src="Desktop_App/samples.js"></script>
 <script src="Desktop_App/engine.js"></script>
 <script src="Desktop_App/app.js"></script>

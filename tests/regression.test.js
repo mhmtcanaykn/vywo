@@ -1,7 +1,7 @@
 // Cases for the audited findings, in both themes.
 const { run, ready, settle, painted, ALP } = require('./lib');
 
-const jobs = (t) => t.page.evaluate(() => window.vywo.engine.jobs.map(({ id, title, state, fmt, q, sec, size, count, error }) => ({ id, title, state, fmt, q, sec, size, count: count || 0, error: error || null })));
+const jobs = (t) => t.page.evaluate(() => window.vywo.engine.jobs.map(({ id, title, state, fmt, q, sec, size, count, error }) => ({ id, title: window.VYWO_I18N.say(title), state, fmt, q, sec, size, count: count || 0, error: error || null })));
 const last = async (t) => (await jobs(t)).at(-1);
 const go = async (t, route) => {
   await t.page.evaluate((r) => (location.hash = r), route);
@@ -271,10 +271,12 @@ const cases = {
     await page.fill('#clip-a', '00:10');
     await page.fill('#clip-b', '00:20');
     await page.press('#clip-b', 'Tab');
+    // Slowed down in the page itself: a clip can be finished before the test hears that it has started.
+    await t.speed(0);
     await page.click('#submit');
     await go(t, 'indirmeler');
-    await t.until(() => window.vywo.engine.jobs[0].state === 'downloading');
-    await t.speed(0.01);
+    await t.speed(1);
+    await t.until(() => window.vywo.engine.jobs[0].state === 'downloading' && (window.vywo.engine.speedup = 0.01));
     await page.click('#hold');
     t.has(await t.text('#st-flow'), 'sıra duraklatıldı', 'kesit inerken');
     await t.speed(20);
@@ -284,7 +286,10 @@ const cases = {
     t.ok(!(await page.isVisible('#hold')), 'düğme kalmamalı');
     await go(t, 'ana');
     t.eq(await t.text('#submit'), 'İndir', 'gönder düğmesi');
-    await single(t, ALP);
+    await page.fill('#link', ALP);
+    await ready(page);
+    await t.speed(0.01); // keeps the first state long enough to read it
+    await page.click('#submit');
     t.eq((await last(t)).state, 'preparing', 'yeni iş hemen başlamalı');
   },
   'B-08 duraklatılmış kuyrukta yeniden deneme sırada bekler': async (t) => {
@@ -507,8 +512,10 @@ const cases = {
     // longer, and then playback has ended before the tool changes.
     await page.evaluate(() => {
       document.querySelector('#st-play').click();
+      window.playedAtSwitch = document.querySelector('#st-play').getAttribute('aria-label');
       document.querySelector('[name=st-tool][value=convert]').click();
     });
+    t.eq(await page.evaluate(() => window.playedAtSwitch), 'Duraklat', 'araç değişirken önizleme oynuyor');
     await p.past(a + 1.5);
     t.ok((await p.read()).playing, 'dosyanın tamamı oynar');
     await tool('Kes');
@@ -742,7 +749,8 @@ const cases = {
     for (const [length, total] of [[0.1, '00:00.1'], [0.5, '00:00.5'], [0.75, '00:00.75'], [1.25, '00:01.25'], [1.5, '00:01.5']]) {
       await go(t, 'studio');
       if (await page.isVisible('#studio-other')) await page.click('#studio-other');
-      await page.locator('#studio-recent .item', { hasNotText: '(kesit)' }).locator('[data-act=edit]').first().click();
+      // A sample audio file can finish in the meantime and come first. It has no separate convert tool.
+      await page.locator('#studio-recent .item', { hasText: 'MP4', hasNotText: '(kesit)' }).locator('[data-act=edit]').first().click();
       await typeTime(page, '#st-a', '0');
       await typeTime(page, '#st-b', String(length));
       await page.click('#editor [type=submit]');

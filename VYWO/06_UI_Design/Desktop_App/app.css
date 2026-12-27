@@ -51,6 +51,9 @@
   --ok-soft: #e1f5e8;
   --bad: #b91c1c;
   --bad-soft: #fdecec;
+  --toast: #ffffff;
+  --toast-edge: #c9cad6;
+  --toast-hover: var(--raise);
   --shadow: 0 1px 2px rgb(16 16 20 / 0.08), 0 14px 36px rgb(16 16 20 / 0.16);
 }
 [data-theme='dark'] {
@@ -72,6 +75,9 @@
   --ok-soft: #17291f;
   --bad: #ff9292;
   --bad-soft: #331b1f;
+  --toast: #24242c;
+  --toast-edge: #4a4a59;
+  --toast-hover: var(--btn);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 18px 44px rgb(0 0 0 / 0.55);
 }
 
@@ -79,6 +85,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
+/* Until the page is translated, so another language does not flash in English. */
+:root[data-i18n-wait] body { visibility: hidden; }
 html, body { height: 100%; }
 body {
   margin: 0;
@@ -330,6 +338,8 @@ fieldset > legend:not(.vh) { margin-bottom: 6px; }
 }
 .side a:hover { background: var(--raise); }
 .side a[aria-current] { background: var(--soft); color: var(--vywo-accent); font-weight: 650; }
+/* Where you are is purple, where the keyboard is has a ring in the text colour. */
+.side a:focus-visible { outline-color: var(--vywo-text); outline-offset: 1px; }
 .count {
   min-width: 22px;
   margin-left: auto;
@@ -659,12 +669,16 @@ main > .page { min-height: calc(100% + var(--strip, 0px)); } /* always room to s
 /* app.js keeps a strip of the page free behind the messages. The open menu lies above them. */
 .toasts { position: fixed; z-index: 4; right: 16px; bottom: 42px; display: grid; justify-items: end; gap: 8px; max-width: calc(100vw - 32px); max-height: 45vh; overflow: auto; }
 .toasts[data-side='top'] { top: 52px; bottom: auto; }
-.toast { display: flex; align-items: center; gap: 6px; max-width: 480px; padding: 6px 6px 6px 16px; border-radius: 12px; background: var(--vywo-text); color: var(--vywo-bg); box-shadow: var(--shadow); animation: rise 0.16s ease-out; }
+.toast { display: flex; align-items: center; gap: 6px; max-width: 480px; padding: 6px 6px 6px 16px; border-radius: 12px; background: var(--toast); color: var(--vywo-text); box-shadow: inset 0 0 0 1px var(--toast-edge); animation: rise 0.16s ease-out; }
+.toast > .i { flex: none; margin: 0 4px 0 -4px; }
+.toast.ok > .i { color: var(--ok); }
+.toast.bad > .i { color: var(--bad); }
 .toast p { flex: 1; padding: 6px 6px 6px 0; overflow-wrap: anywhere; }
 .toast .btn, .toast .icon-btn { background: transparent; color: inherit; }
-.toast .btn { text-decoration: underline; text-underline-offset: 3px; }
-.toast .btn:hover, .toast .icon-btn:hover { background: rgb(128 128 140 / 0.28); color: inherit; }
-.toast :focus-visible { outline-color: var(--vywo-purple); }
+.toast .btn { color: var(--vywo-accent); text-decoration: underline; text-underline-offset: 3px; }
+.toast .icon-btn { color: var(--muted); }
+.toast .btn:hover, .toast .icon-btn:hover { background: var(--toast-hover); }
+.toast .icon-btn:hover { color: var(--vywo-text); }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 
 .scenarios { position: fixed; inset: auto 12px 44px auto; width: 300px; max-width: calc(100vw - 24px); max-height: calc(100vh - 100px); margin: 0; padding: 16px 10px 10px; overflow: auto; border: 1px dashed var(--control); border-radius: 14px; background: var(--vywo-surface); color: var(--vywo-text); box-shadow: var(--shadow); }

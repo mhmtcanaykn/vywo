@@ -1,14 +1,25 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VYWO tarayıcı eklentisi, prototip</title>
+<title data-i18n="extension.pageTitle">VYWO browser extension, prototype</title>
 <link rel="icon" href="../07_Website/Favicon.svg">
 <link rel="stylesheet" href="../01_Brand_Guidelines/Design_Tokens.css">
 <link rel="stylesheet" href="Desktop_App/app.css">
 <link rel="stylesheet" href="Browser_Extension/extension.css">
 <link rel="stylesheet" href="Browser_Extension/preview.css">
+<script src="Locales/en.js"></script>
+<script src="Locales/tr.js"></script>
+<script src="Locales/i18n.js"></script>
+<script>
+  // Pick the language before the first paint. It is a preference of the extension.
+  (() => {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('vywo-extension')).language; } catch {}
+    VYWO_I18N.start(saved);
+  })();
+</script>
 </head>
 <body>
 
@@ -43,40 +54,41 @@
 <!-- Preview controls. They are not part of the extension. -->
 <header class="sh">
   <div class="sh-top">
-    <h1>VYWO tarayıcı eklentisi <small>Tasarım önizlemesi, örnek verilerle</small></h1>
-    <nav class="sh-views" aria-label="Görünümler">
-      <a href="#popup" data-view="popup">Eklenti penceresi</a>
-      <a href="#overlay" data-view="overlay">Video butonu</a>
-      <a href="#desktop" data-view="desktop">Masaüstü bağlantısı</a>
-      <a href="#components" data-view="components">Bileşenler</a>
+    <h1><span data-i18n="shell.title">VYWO browser extension</span> <small data-i18n="shell.subtitle">Design preview with sample data</small></h1>
+    <nav class="sh-views" aria-label="Views" data-i18n-attr="aria-label=shell.views">
+      <a href="#popup" data-view="popup" data-i18n="shell.popup">Extension Popup</a>
+      <a href="#overlay" data-view="overlay" data-i18n="shell.overlay">Video Overlay</a>
+      <a href="#desktop" data-view="desktop" data-i18n="shell.desktop">Desktop Connection</a>
+      <a href="#components" data-view="components" data-i18n="shell.components">Component Library</a>
     </nav>
   </div>
   <div class="sh-row">
     <div class="sh-sc">
-      <button class="sh-btn" type="button" data-s="prev" aria-label="Önceki senaryo"><svg class="i prev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-      <label><span class="vh">Senaryo</span><select id="sc"></select></label>
-      <button class="sh-btn" type="button" data-s="next" aria-label="Sonraki senaryo"><svg class="i next" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-      <button class="sh-btn" type="button" data-s="reset" title="Senaryoyu başa alır. Eklenti ayarları korunur.">Simülasyonu sıfırla</button>
+      <button class="sh-btn" type="button" data-s="prev" aria-label="Previous scenario" data-i18n-attr="aria-label=shell.previous"><svg class="i prev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      <label><span class="vh" data-i18n="shell.scenario">Scenario</span><select id="sc"></select></label>
+      <button class="sh-btn" type="button" data-s="next" aria-label="Next scenario" data-i18n-attr="aria-label=shell.next"><svg class="i next" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      <button class="sh-btn" type="button" data-s="reset" title="Restarts the scenario. Extension settings are kept." data-i18n-attr="title=shell.resetHint" data-i18n="shell.reset">Reset Simulation</button>
     </div>
-    <fieldset class="sh-seg"><legend>Tema</legend>
-      <label><input type="radio" name="sh-theme" value="light"><span>Açık</span></label>
-      <label><input type="radio" name="sh-theme" value="dark"><span>Koyu</span></label>
-      <label><input type="radio" name="sh-theme" value="system"><span>Sistem</span></label>
+    <fieldset class="sh-seg"><legend data-i18n="theme.label">Theme</legend>
+      <label><input type="radio" name="sh-theme" value="light"><span data-i18n="theme.light">Light</span></label>
+      <label><input type="radio" name="sh-theme" value="dark"><span data-i18n="theme.dark">Dark</span></label>
+      <label><input type="radio" name="sh-theme" value="system"><span data-i18n="theme.system">System</span></label>
     </fieldset>
-    <label class="sh-check"><input type="checkbox" id="sh-compare">İki temayı yan yana göster</label>
-    <fieldset class="sh-seg" id="sh-width"><legend>Genişlik</legend>
+    <label class="sh-pick"><span data-i18n="settings.language">Language / Dil</span><select id="sh-language"></select></label>
+    <label class="sh-check"><input type="checkbox" id="sh-compare"><span data-i18n="shell.compare">Show both themes side by side</span></label>
+    <fieldset class="sh-seg" id="sh-width"><legend data-i18n="shell.width">Width</legend>
       <label><input type="radio" name="sh-width" value="380"><span>380 px</span></label>
       <label><input type="radio" name="sh-width" value="320"><span>320 px</span></label>
     </fieldset>
-    <fieldset class="sh-seg" id="sh-scale"><legend>Ölçek</legend>
-      <label><input type="radio" name="sh-scale" value="1"><span>Gerçek boyut</span></label>
-      <label><input type="radio" name="sh-scale" value="1.5"><span>%150</span></label>
+    <fieldset class="sh-seg" id="sh-scale"><legend data-i18n="shell.scale">Scale</legend>
+      <label><input type="radio" name="sh-scale" value="1"><span data-i18n="shell.actualSize">Actual size</span></label>
+      <label><input type="radio" name="sh-scale" value="1.5"><span data-i18n="shell.largeSize">150%</span></label>
     </fieldset>
-    <fieldset class="sh-world" id="sh-world"><legend>Masaüstü durumu</legend>
-      <label class="sh-check"><input type="checkbox" data-world="app">Uygulama açık</label>
-      <label class="sh-check"><input type="checkbox" data-world="bridge">Köprüye ulaşılıyor</label>
-      <label class="sh-check"><input type="checkbox" data-world="protocol">Sürüm uyumlu</label>
-      <label class="sh-check"><input type="checkbox" data-world="intake">İstekleri kabul ediyor</label>
+    <fieldset class="sh-world" id="sh-world"><legend data-i18n="shell.world">Desktop state</legend>
+      <label class="sh-check"><input type="checkbox" data-world="app"><span data-i18n="shell.worldApp">App open</span></label>
+      <label class="sh-check"><input type="checkbox" data-world="bridge"><span data-i18n="shell.worldBridge">Bridge reachable</span></label>
+      <label class="sh-check"><input type="checkbox" data-world="protocol"><span data-i18n="shell.worldProtocol">Version compatible</span></label>
+      <label class="sh-check"><input type="checkbox" data-world="intake"><span data-i18n="shell.worldIntake">Accepts requests</span></label>
     </fieldset>
   </div>
   <div id="hint"></div>
@@ -85,6 +97,7 @@
 <main id="stage"></main>
 <div class="vh" id="live" role="status"></div>
 
+<script>VYWO_I18N.apply();</script>
 <script src="Desktop_App/samples.js"></script>
 <script src="Desktop_App/engine.js"></script>
 <script src="Browser_Extension/data.js"></script>

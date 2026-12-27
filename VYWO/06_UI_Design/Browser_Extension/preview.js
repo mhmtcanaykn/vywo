@@ -9,7 +9,7 @@
   } catch {}
   const ext = window.createExtension({ samples: window.VYWO_SAMPLES, data: window.VYWO_EXT_DATA, createEngine: window.createEngine, storage });
   const ui = window.createExtensionUi(ext);
-  const { icon, button } = ui;
+  const { i18n, T, H, icon, button } = ui;
   const { scenarios } = ext.data;
   const stage = $('#stage');
 
@@ -21,26 +21,28 @@
   const systemDark = matchMedia('(prefers-color-scheme: dark)');
   const theme = () => (ext.prefs.theme === 'system' ? (systemDark.matches ? 'dark' : 'light') : ext.prefs.theme);
   const themes = () => (shell.compare ? ['light', 'dark'] : [theme()]);
-  const THEME = { light: 'Açık tema', dark: 'Koyu tema' };
+  const themeName = (t) => T(`theme.${t}Name`);
+  // One copy keeps its name when the theme changes. Two copies need their own.
+  const uidOf = (name, t) => (shell.compare ? `${name}-${t}` : name);
 
   /* Desktop panel --------------------------------------------------------------- */
 
   const mountDesktop = (root) => {
-    const LINKS = { connected: 'Açık', connecting: 'Kuruluyor', lost: 'Kesik', closed: 'Kapalı', mismatch: 'Sürüm farklı' };
+    const LINKS = { connected: 'desk.linkConnected', connecting: 'desk.linkConnecting', lost: 'desk.linkLost', closed: 'desk.linkClosed', mismatch: 'desk.linkMismatch' };
     const render = () => {
       const { world, desktop, engine } = ext;
       const jobs = engine.jobs;
       const at = desktop.media;
       ui.patch(root, `
-        <div class="link-map"><span>${icon('puzzle')}Eklenti</span><i class="${ext.conn}"></i><span>${LINKS[ext.conn]}</span><i class="${ext.conn}"></i><span>${icon('desktop')}Masaüstü</span></div>
+        <div class="link-map"><span>${icon('puzzle')}${H('desk.extension')}</span><i class="${ext.conn}"></i><span>${H(LINKS[ext.conn])}</span><i class="${ext.conn}"></i><span>${icon('desktop')}${H('desk.app')}</span></div>
         <div class="desk ${world.app ? '' : 'closed'}">
-          <div class="desk-bar"><img src="../02_Logos/Primary_Logo.svg" alt=""><h2>VYWO masaüstü</h2><span class="muted">${world.app ? desktop.screen : 'Kapalı'}</span></div>
-          ${world.app ? '' : '<p class="tip">Uygulama kapalıyken indirmeler ilerlemez.</p>'}
-          ${at ? `<div class="desk-media">${ui.thumb(ext.data.media[at.key])}<div><b>${ui.esc(ext.data.media[at.key].title)}</b><p>${ext.formatName(at.r)}, indirmeye hazır</p></div></div>` : ''}
-          <h3>Kuyruk <span class="muted">${jobs.length}</span></h3>
-          ${jobs.length ? `<ul>${jobs.map((j) => ui.row(j, world.app, false)).join('')}</ul>` : '<p class="tip">Kuyruk boş.</p>'}
-          <h3>Köprü kayıtları</h3>
-          <ol class="desk-log mono" tabindex="0" aria-label="Köprü kayıtları">${desktop.log.map((l) => `<li>${ui.esc(l)}</li>`).join('') || '<li>Henüz kayıt yok.</li>'}</ol>
+          <div class="desk-bar"><img src="../02_Logos/Primary_Logo.svg" alt=""><h2>${H('desk.title')}</h2><span class="muted">${H(world.app ? `navigation.${desktop.screen}` : 'desk.closed')}</span></div>
+          ${world.app ? '' : `<p class="tip">${H('desk.closedText')}</p>`}
+          ${at ? `<div class="desk-media">${ui.thumb(ext.data.media[at.key])}<div><b>${ui.say(ext.data.media[at.key].title)}</b><p>${H('desk.ready', { format: ext.formatName(at.r) })}</p></div></div>` : ''}
+          <h3>${H('desk.queue')} <span class="muted">${jobs.length}</span></h3>
+          ${jobs.length ? `<ul>${jobs.map((j) => ui.row(j, world.app, false)).join('')}</ul>` : `<p class="tip">${H('desk.queueEmpty')}</p>`}
+          <h3>${H('desk.log')}</h3>
+          <ol class="desk-log mono" tabindex="0" data-k="log" aria-label="${H('desk.log')}">${desktop.log.map((l) => `<li>${ui.esc(i18n.timeWithSeconds(l.at))}  ${ui.say(l)}</li>`).join('') || `<li>${H('desk.logEmpty')}</li>`}</ol>
         </div>`);
       tick();
     };
@@ -51,39 +53,43 @@
 
   /* Component library ------------------------------------------------------------- */
 
+  // Names of blocks and cells: a text key, or a name that is the same in every language.
   const library = (t) => {
-    const block = (title, body) => `<section class="lib-block"><h3>${title}</h3><div class="lib-row">${body}</div></section>`;
-    const cell = (name, html, look = '') => `<figure class="${look}"><div inert>${html}</div><figcaption>${name}</figcaption></figure>`;
-    const LOOKS = [['Normal', ''], ['Üzerinde', 'is-hover'], ['Basılı', 'is-active'], ['Odak', 'is-focus']];
-    const states = (look, inner) => LOOKS.map(([name, c]) => cell(name, `<button class="${look} ${c}">${inner}</button>`)).join('') + cell('Devre dışı', `<button class="${look}" aria-disabled="true">${inner}</button>`);
+    const label = (name) => (name.startsWith('parts.') ? H(name) : name);
+    const block = (title, body) => `<section class="lib-block"><h3>${label(title)}</h3><div class="lib-row">${body}</div></section>`;
+    const cell = (name, html, look = '') => `<figure class="${look}"><div inert>${html}</div><figcaption>${label(name)}</figcaption></figure>`;
+    const LOOKS = [['parts.normal', ''], ['parts.hover', 'is-hover'], ['parts.pressed', 'is-active'], ['parts.focus', 'is-focus']];
+    const states = (look, inner) => LOOKS.map(([name, c]) => cell(name, `<button class="${look} ${c}">${inner}</button>`)).join('') + cell('parts.disabled', `<button class="${look}" aria-disabled="true">${inner}</button>`);
     const media = ext.data.media.alps;
     const job = (state, extra = {}) => ({ ...media, state, fmt: 'mp4', q: 1080, size: 335e6, got: 140e6, speed: 9.2e6, ...extra });
     const jobs = [job('downloading'), job('downloading', { unknown: true }), job('waiting', { got: 0 }), job('paused'), job('processing'), job('done', { got: 335e6 }), job('failed')].map((j, id) => ({ ...j, id }));
-    const ov = (name, c, i, text) => cell(name, `<div class="ov-sample"><button class="ov-btn ${c}"><svg class="ov-mark" viewBox="0 0 100 100"><use href="#w"/></svg>${i ? icon(i) : ''}<span class="ov-text">${text}</span></button></div>`);
+    const ov = (name, c, i, text) => cell(name, `<div class="ov-sample"><button class="ov-btn ${c}"><svg class="ov-mark" viewBox="0 0 100 100"><use href="#w"/></svg>${i ? icon(i) : ''}<span class="ov-text">${H(text)}</span></button></div>`);
     const swatch = (name) => cell(name, `<i class="swatch" style="background:var(${name})"></i>`);
-    const html = `<h2>${THEME[t]}</h2>
-      ${block('Renkler', ['--vywo-bg', '--vywo-surface', '--vywo-text', '--muted', '--vywo-accent', '--vywo-action', '--ok', '--bad'].map(swatch).join(''))}
-      ${block('Yazı', cell('Inter', '<b class="type">VYWO ile indir</b>') + cell('JetBrains Mono', '<b class="type mono">12:48 · 9,0 MB/s</b>'))}
-      ${block('Birincil düğme', states('btn primary', `${icon('download')}<span>Hızlı indir</span>`))}
-      ${block('İkincil düğme', states('btn', `${icon('desktop')}<span>Masaüstünde aç</span>`))}
-      ${block('Sade düğme', states('btn quiet', '<span>Yeniden tara</span>'))}
-      ${block('Simge düğmesi', states('icon-btn', icon('sliders')))}
-      ${block('Bağlantı göstergesi', Object.keys(ui.CONN).map((c) => cell(c, ui.conn(c))).join(''))}
-      ${block('Video butonu', ov('Kompakt', '', '', 'VYWO ile indir') + ov('Üzerinde', 'is-hover', '', 'VYWO ile indir') + ov('Odak', 'is-hover is-focus', '', 'VYWO ile indir') + ov('Başarılı', 'ok', 'check', 'Kuyruğa eklendi.') + ov('Hata', 'bad', 'alert', 'Bağlantı kurulamadı.') + ov('Korumalı', 'is-hover', 'lock', 'Korumalı içerik'))}
-      ${block('Seçimler', cell('Profil, biçim ve kalite', `<div class="choice">${ui.choice(`lib-${t}`, 'prefs', media)}</div>`, 'span'))}
-      ${block('İndirme satırları', cell('Bilinen ve bilinmeyen boyut, sırada, duraklatıldı, işleniyor, tamamlandı, başarısız', `<ul class="lib-jobs">${jobs.map((j) => ui.row(j, true)).join('')}</ul>`, 'span'))}
-      ${block('Mesajlar', cell('Başarılı', `<div class="note ok">${icon('check')}<p>Kuyruğa eklendi.</p>${button('', 'İndirmeleri aç', { look: 'quiet' })}</div>`, 'span') + cell('Hata', `<div class="note bad">${icon('alert')}<p>Bağlantı kurulamadı.</p></div>`, 'span') + cell('Onay', `<div class="ask"><p>${icon('copy')}<span>Bu medya daha önce indirildi: MP4 · 1080p.</span></p><div class="acts">${ui.askButtons({ kind: 'again', wants: [1], fresh: [] })}</div></div>`, 'span'))}
-      ${block('Boş durum', cell('Medya yok', ui.blank('search', 'Medya bulunamadı', 'Videoyu sayfada bir kez oynat, sonra yeniden tara.'), 'span'))}`;
+    const html = `<h2>${ui.esc(themeName(t))}</h2>
+      ${block('parts.colours', ['--vywo-bg', '--vywo-surface', '--vywo-text', '--muted', '--vywo-accent', '--vywo-action', '--ok', '--bad'].map(swatch).join(''))}
+      ${block('parts.type', cell('Inter', `<b class="type">${H('extension.downloadWith')}</b>`) + cell('JetBrains Mono', `<b class="type mono">12:48 · ${i18n.speed(9 * 1024 ** 2)}</b>`))}
+      ${block('parts.primary', states('btn primary', `${icon('download')}<span>${H('download.quick')}</span>`))}
+      ${block('parts.secondary', states('btn', `${icon('desktop')}<span>${H('extension.openDesktop')}</span>`))}
+      ${block('parts.quiet', states('btn quiet', `<span>${H('media.scan')}</span>`))}
+      ${block('parts.icon', states('icon-btn', icon('sliders')))}
+      ${block('parts.connection', Object.keys(ui.CONN).map((c) => cell(c, ui.conn(c))).join(''))}
+      ${block('parts.overlay', ov('parts.compact', '', '', 'extension.downloadWith') + ov('parts.hover', 'is-hover', '', 'extension.downloadWith') + ov('parts.focus', 'is-hover is-focus', '', 'extension.downloadWith') + ov('parts.success', 'ok', 'check', 'jobs.added') + ov('parts.error', 'bad', 'alert', 'connection.failedLost') + ov('parts.protected', 'is-hover', 'lock', 'overlay.protected'))}
+      ${block('parts.choices', cell('parts.choicesNote', `<div class="choice">${ui.choice(`lib-${t}`, 'prefs', media)}</div>`, 'span'))}
+      ${block('parts.rows', cell('parts.rowsNote', `<ul class="lib-jobs">${jobs.map((j) => ui.row(j, true)).join('')}</ul>`, 'span'))}
+      ${block('parts.messages', cell('parts.success', `<div class="note ok">${icon('check')}<p>${H('jobs.added')}</p>${button('', T('extension.openDownloads'), { look: 'quiet' })}</div>`, 'span') + cell('parts.error', `<div class="note bad">${icon('alert')}<p>${H('connection.failedLost')}</p></div>`, 'span') + cell('parts.confirm', `<div class="ask"><p>${icon('copy')}<span>${H('ask.againDone', { format: ext.formatName(job('done')) })}</span></p><div class="acts">${ui.askButtons({ kind: 'again', wants: [1], fresh: [] })}</div></div>`, 'span'))}
+      ${block('parts.blank', cell('parts.blankNote', ui.blank('search', H('media.none'), H('media.noneText')), 'span'))}`;
     return { html, jobs };
   };
 
   /* Views ----------------------------------------------------------------------------- */
 
   let mounted = []; // only what is on screen, so a hidden view costs nothing
-  const slot = (look, t, label) => {
+  let names = []; // functions that write the names of the copies on the stage
+  const slot = (look, label) => {
     const el = document.createElement('div');
     el.className = `slot ${look}`;
-    el.innerHTML = `${label ? `<p class="slot-name">${label}</p>` : ''}<div class="slot-in"></div>`;
+    el.innerHTML = `${label ? '<p class="slot-name"></p>' : ''}<div class="slot-in"></div>`;
+    if (label) names.push(() => (el.firstElementChild.textContent = label()));
     stage.append(el);
     return el.lastElementChild;
   };
@@ -91,28 +97,32 @@
     const el = document.createElement('section');
     el.className = look;
     el.dataset.theme = t;
-    el.setAttribute('aria-label', name);
+    names.push(() => el.setAttribute('aria-label', name(el.dataset.theme)));
     parent.append(el);
     return el;
   };
   const popups = () => themes().map((t) => {
-    const name = shell.compare ? THEME[t] : `${shell.width} px genişlik, en çok 600 px yükseklik`;
-    return window.mountPopup(section(slot('', t, name), 'ext popup', t, `VYWO eklenti penceresi, ${THEME[t].toLowerCase()}`), ext, ui, `p-${t}`);
+    const { compare, width } = shell;
+    const label = () => (compare ? themeName(t) : T('shell.popupSize', { width }));
+    return window.mountPopup(section(slot('', label), 'ext popup', t, (now) => `${T('extension.windowName')}, ${themeName(now).toLowerCase()}`), ext, ui, uidOf('p', t));
   });
   const MOUNT = {
     popup: popups,
     overlay: () => themes().map((t) => {
-      const el = slot('site-slot', t, shell.compare ? THEME[t] : 'Örnek video sayfası. Eklenti penceresi araç çubuğundaki VYWO simgesinden açılır.');
+      const { compare } = shell;
+      const el = slot('site-slot', () => (compare ? themeName(t) : T('shell.sitePage')));
       el.classList.add('web');
-      return window.mountSite(el, ext, ui, `o-${t}`, t);
+      return window.mountSite(el, ext, ui, uidOf('o', t), t);
     }),
-    desktop: () => [...popups(), mountDesktop(section(slot('desk-slot', theme(), 'Masaüstü tarafı, simülasyon'), 'ext desk-wrap', theme(), 'Masaüstü simülasyonu'))],
+    desktop: () => [...popups(), mountDesktop(section(slot('desk-slot', () => T('desk.slot')), 'ext desk-wrap', theme(), () => T('desk.name')))],
     components: () => themes().map((t) => {
-      const el = section(slot('lib-slot', t, ''), 'ext lib', t, `Bileşenler, ${THEME[t].toLowerCase()}`);
-      const { html, jobs } = library(t);
-      el.innerHTML = html;
-      ui.paintLive(el, jobs, true);
-      return { render: () => {}, tick: () => {} };
+      const el = section(slot('lib-slot', null), 'ext lib', t, (now) => T(`parts.${now}`));
+      const render = () => {
+        const { html, jobs } = library(el.dataset.theme);
+        if (ui.patch(el, html)) ui.paintLive(el, jobs, true);
+      };
+      render();
+      return { render, tick: () => {} };
     }),
   };
 
@@ -120,24 +130,36 @@
   const mount = () => {
     mounted.forEach((m) => m.destroy?.());
     mounted = [];
+    names = [];
     if (shell.view !== 'overlay') ext.pausePlayer();
     stage.replaceChildren();
-    stage.className = `view-${shell.view}${shell.compare ? ' compare' : ''}`;
+    stage.className = `view-${shell.view}${shell.compare ? ' compare' : ''}${shell.view === 'popup' && shell.scale !== '1' ? ' scaled' : ''}`;
     stage.style.setProperty('--popup', `${shell.width}px`);
     stage.style.setProperty('--scale', shell.view === 'popup' ? shell.scale : 1);
     mounted = MOUNT[shell.view]();
+    names.forEach((write) => write());
+  };
+  // Another theme or language must not mount the view again: that would close an
+  // open window and lose the keyboard focus (B-25).
+  let dressed = '';
+  const dress = () => {
+    const look = [theme(), i18n.lang].join();
+    if (look === dressed) return;
+    dressed = look;
+    if (!shell.compare) $$('[data-theme]', stage).forEach((el) => (el.dataset.theme = theme()));
+    names.forEach((write) => write());
   };
 
   // What the shell shows. Anything that changes the frame mounts the view again.
   const HINTS = {
-    scan: 'Tarama, incelemek için bekletiliyor.',
-    connect: 'Bağlantı, incelemek için bekletiliyor.',
+    scan: 'shell.holdScan',
+    connect: 'shell.holdConnect',
   };
   const overlayHint = () => {
     if (shell.view !== 'overlay' || ext.player.full) return '';
-    if (!ext.overlayOn()) return ['Video butonu ayarlardan kapatıldı.', 'overlay-on', 'Butonu aç'];
-    if (ext.prefs.sites.includes(ext.page.site)) return [`Video butonu ${ext.page.site} için kapatıldı.`, 'site-on', 'Bu sitede aç'];
-    return ext.page.state === 'found' ? '' : ['Bu sayfada indirilebilir medya yok, video butonu görünmez.'];
+    if (!ext.overlayOn()) return [T('shell.overlayOff'), 'overlay-on', 'shell.overlayOn'];
+    if (ext.prefs.sites.includes(ext.page.site)) return [T('shell.siteOff', { site: ext.page.site }), 'site-on', 'shell.siteOn'];
+    return ext.page.state === 'found' ? '' : [T('shell.noButton')];
   };
   const paintShell = () => {
     const t = theme();
@@ -147,6 +169,7 @@
       else a.removeAttribute('aria-current');
     });
     $('#sc').value = shell.scenario;
+    $('#sh-language').value = i18n.mode;
     for (const name of ['theme', 'scale', 'width']) {
       const value = name === 'theme' ? ext.prefs.theme : shell[name];
       $$(`[name=sh-${name}]`).forEach((el) => (el.checked = el.value === value));
@@ -156,28 +179,44 @@
     $('#sh-width').hidden = !['popup', 'desktop'].includes(shell.view);
     $('#sh-world').hidden = shell.view !== 'desktop';
     for (const name in ext.world) $(`[data-world=${name}]`).checked = ext.world[name];
-    const [text, act, label] = ext.paused ? [HINTS[ext.paused], 'go-on', 'Devam ettir'] : overlayHint() || [];
-    ui.patch($('#hint'), text ? `<p>${text}</p>${act ? `<button class="sh-btn" type="button" data-s="${act}">${label}</button>` : ''}` : '');
+    const [text, act, label] = ext.paused ? [T(HINTS[ext.paused]), 'go-on', 'shell.goOn'] : overlayHint() || [];
+    ui.patch($('#hint'), text ? `<p>${ui.esc(text)}</p>${act ? `<button class="sh-btn" type="button" data-s="${act}">${H(label)}</button>` : ''}` : '');
   };
   const render = () => {
     if (document.hidden) return;
-    const frame = [shell.view, shell.compare, shell.scale, shell.width, theme(), ext.page.name, shell.scenario].join();
+    const frame = [shell.view, shell.compare, shell.scale, shell.width, ext.page.name, shell.scenario].join();
     if (frame !== drawn) {
       drawn = frame;
       mount();
-    } else mounted.forEach((m) => m.render());
+    } else {
+      dress();
+      mounted.forEach((m) => m.render());
+    }
     paintShell();
   };
-  ext.on('change', render);
+  // The language is a preference of the extension, so every surface shares it.
+  ext.on('change', () => {
+    if (i18n.mode !== i18n.validMode(ext.prefs.language) && i18n.setMode(ext.prefs.language)) return; // has drawn already
+    render();
+  });
+  i18n.on(() => {
+    nameScenarios();
+    hush();
+    render();
+  });
   ext.on('tick', () => document.hidden || mounted.forEach((m) => m.tick()));
   document.addEventListener('visibilitychange', render);
   systemDark.addEventListener('change', render);
 
+  // Announcements. A language change removes the last one: it is in the old language,
+  // and saying it again would announce the same event twice (B-30).
+  const live = $('#live');
+  const hush = () => (live.textContent = '');
   let spoken = 0;
-  ext.on('say', (text) => {
+  ext.on('say', (message) => {
     clearTimeout(spoken);
-    $('#live').textContent = '';
-    spoken = setTimeout(() => ($('#live').textContent = text), 60);
+    hush();
+    spoken = setTimeout(() => (live.textContent = i18n.say(message)), 60);
   });
 
   /* Shell controls ------------------------------------------------------------------------ */
@@ -206,7 +245,11 @@
     else setScenario(0, true);
   };
 
-  $('#sc').innerHTML = scenarios.map((s, i) => `<option value="${i}">${String(i + 1).padStart(2, '0')} · ${s.name}</option>`).join('');
+  const nameScenarios = () => scenarios.forEach((s, i) => ($('#sc').options[i].textContent = `${String(i + 1).padStart(2, '0')} · ${T(`scenario.${s.name}`)}`));
+  $('#sc').innerHTML = scenarios.map((s, i) => `<option value="${i}"></option>`).join('');
+  nameScenarios();
+  $('#sh-language').innerHTML = i18n.choices()
+    .map(([value, name]) => (value === 'system' ? `<option value="system"${i18n.mark('settings.languageSystem')}</option>` : `<option value="${value}" lang="${value}">${ui.esc(name)}</option>`)).join('');
   $('#sc').onchange = (e) => setScenario(Number(e.target.value));
   $('.sh').addEventListener('click', (e) => {
     const link = e.target.closest('[data-view]');
@@ -219,7 +262,7 @@
       next: () => setScenario((shell.scenario + 1) % scenarios.length),
       reset: () => {
         setScenario(shell.scenario, true);
-        $('#live').textContent = 'Simülasyon sıfırlandı.';
+        live.textContent = T('shell.resetDone');
       },
       'go-on': () => (ext.paused === 'scan' ? ext.scan() : ext.connect()),
       'overlay-on': () => ext.setPref({ overlay: true }),
@@ -228,6 +271,7 @@
   });
   $('.sh').addEventListener('change', (e) => {
     const { name, value, checked, id } = e.target;
+    if (id === 'sh-language') return ext.setPref({ language: value });
     if (name === 'sh-theme') return ext.setPref({ theme: value });
     if (e.target.dataset.world) return ext.setWorld({ [e.target.dataset.world]: checked });
     if (name === 'sh-scale') shell.scale = value;

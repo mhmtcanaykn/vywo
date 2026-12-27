@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const dir = path.join(__dirname, '../VYWO/06_UI_Design');
-const files = ['Desktop_App/samples.js', 'Desktop_App/engine.js', 'Browser_Extension/data.js', 'Browser_Extension/model.js'];
+const files = ['Locales/en.js', 'Locales/tr.js', 'Locales/i18n.js', 'Desktop_App/samples.js', 'Desktop_App/engine.js', 'Browser_Extension/data.js', 'Browser_Extension/model.js'];
 const code = files.map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
 
 // The clock only moves when a test says so.
@@ -31,7 +31,9 @@ const create = (saved, scenario = 1) => {
       }
     }
   };
-  return { ext, pass, jobs, store };
+  const i18n = window.createI18n({ locales: window.VYWO_LOCALES });
+  i18n.setMode('tr');
+  return { ext, pass, jobs, store, say: i18n.say };
 };
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const list = (ext) => plain(ext.engine.jobs.map((j) => [j.key, j.fmt, j.q, j.state]));
@@ -234,7 +236,10 @@ test('B-20 bekleyen istek, gönderildiği andaki profil, biçim ve kaliteyi koru
   ext.choose('alps', { q: 720 });
   ext.request('popup', ['alps']);
   ext.choose('alps', { fmt: 'mp3' });
-  ext.setPref({ profile: 'small' });
+  // The defaults change to another real profile while the request waits (B-27).
+  ext.choose('prefs', { profile: 'saver' });
+  assert.deepEqual(plain([ext.prefs.profile, ext.prefs.fmt, ext.prefs.q]), ['saver', 'mp4', 480]);
+  assert.deepEqual(plain(ext.resolve(ext.data.media.alps, ext.prefs)), { fmt: 'mp4', q: 480, best: false });
   assert.deepEqual(plain([ext.outbox[0].profile, waits(ext)]), ['custom', [['alps', 'webm', 720, 'waiting']]]);
   ext.scan();
   reconnect(t);
@@ -308,7 +313,7 @@ test('B-20 aynı istek ikinci kez sıraya girmez, başka biçim önce sorulur', 
   assert.equal(ext.outbox.length, 1);
   ext.choose('alps', { fmt: 'mp3' });
   ext.request('popup', ['alps']);
-  assert.match(ext.popup.ask.text, /zaten gönderilmeyi bekliyor: MP4/);
+  assert.match(t.say(ext.popup.ask.text), /zaten gönderilmeyi bekliyor: MP4/);
   assert.equal(ext.outbox.length, 1);
   ext.answer('popup', 'all');
   assert.deepEqual(waits(ext).map((w) => w[1]), ['mp4', 'mp3']);
@@ -338,7 +343,7 @@ test('B-20 aktarılamayan istek listede kalır, yeniden gönderilince bir kez ek
   reconnect(t);
   assert.equal(ext.engine.jobs.length, 0);
   assert.deepEqual(waits(ext).map((w) => [w[0], w[3]]), [['alps', 'failed'], ['kahve', 'failed']]);
-  assert.match(ext.popup.note.text, /2 istek masaüstüne aktarılamadı/);
+  assert.match(t.say(ext.popup.note.text), /2 istek masaüstüne aktarılamadı/);
   ext.request('popup', ['alps']);
   assert.equal(ext.outbox.length, 2, 'aynı istek yeniden denenir, çoğalmaz');
   ext.setWorld({ intake: true });
@@ -367,9 +372,9 @@ test('B-20 ekran açma isteği bekleyen indirmelerin yerini almaz', () => {
   const t = create(undefined, 9);
   const { ext } = t;
   ext.request('popup', ['alps']);
-  ext.openDesktop('popup', 'Ayarlar');
+  ext.openDesktop('popup', 'settings');
   t.pass(1300);
-  assert.equal(ext.desktop.screen, 'Ayarlar');
+  assert.equal(ext.desktop.screen, 'settings');
   assert.equal(ext.engine.jobs.filter((j) => j.key === 'alps').length, 1);
 });
 
@@ -477,7 +482,7 @@ test('eklenti: tercihler saklanır, bozuk kayıt varsayılana döner', () => {
   assert.deepEqual([again.corner, again.warn, again.profile, again.fmt, again.q, plain(again.sites)], ['bl', false, 'saver', 'mp4', 480, ['example.org']]);
 
   const fresh = plain(create().ext.prefs);
-  assert.deepEqual(fresh, { theme: 'system', overlay: true, corner: 'tr', profile: 'best', fmt: 'mp4', q: 'best', quick: true, warn: true, auto: true, sites: [] });
+  assert.deepEqual(fresh, { language: 'en', theme: 'system', overlay: true, corner: 'tr', profile: 'best', fmt: 'mp4', q: 'best', quick: true, warn: true, auto: true, sites: [] });
   for (const bad of ['{', 'null', '[]', '7', '{"corner":"middle","warn":"no","sites":[3],"profile":"toString","q":5}']) {
     assert.deepEqual(plain(create(bad).ext.prefs), fresh, bad);
   }

@@ -1,7 +1,7 @@
 // Every scenario and the extra screens: accessibility rules, contrast and layout.
 const fs = require('fs');
 const { run } = require('./extension-lib');
-const { painted } = require('./lib');
+const { painted, leftovers } = require('./lib');
 const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 const click = (...list) => async (page) => { for (const sel of list) await page.click(sel); };
@@ -66,12 +66,13 @@ const measure = () => {
   return out;
 };
 
-for (const theme of ['dark', 'light']) run(`eklenti ekranları, ${theme}`, states.map(([name, at, setup]) => ({
-  name: `${name} (${theme})`, at, theme, options: { bypassCSP: true, reducedMotion: 'reduce' },
+for (const lang of ['tr', 'en']) for (const theme of ['dark', 'light']) run(`eklenti ekranları, ${theme}, ${lang}`, states.map(([name, at, setup]) => ({
+  name: `${name} (${theme}${lang === 'en' ? ', en' : ''})`, lang, at, theme, options: { bypassCSP: true, reducedMotion: 'reduce' },
   fn: async (t) => {
     const { page } = t;
     await t.speed(0.001);
     if (setup) await setup(page);
+    if (lang === 'en') t.eq(await page.evaluate(leftovers), [], 'çevrilmemiş metin');
     await page.evaluate(axeSource);
     const { violations, incomplete } = await page.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'], preload: false, resultTypes: ['violations', 'incomplete'] }));
     for (const v of violations) t.problems.push(`${v.id} ×${v.nodes.length}: ${v.nodes.slice(0, 2).map((n) => `${n.target.join(' ')} ${n.any[0]?.message || n.all[0]?.message || n.none[0]?.message || ''}`).join(' || ').slice(0, 260)}`);

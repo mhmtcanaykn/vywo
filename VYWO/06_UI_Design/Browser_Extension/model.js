@@ -4,16 +4,20 @@
    the desktop prototype's engine (Desktop_App/engine.js), used without changes.
    What the real extension has to replace: docs/BROWSER_EXTENSION_DESIGN.md. */
 window.createExtension = ({ samples, data, createEngine, storage }) => {
+  // State holds messages, not text: { key, params }. The interface puts them into
+  // the current language while drawing. Texts: Locales.
+  const msg = (key, params) => ({ key, params });
+
   /* Formats, qualities and profiles --------------------------------------- */
 
   const FORMATS = ['mp4', 'webm', 'mp3', 'm4a'];
   const QUALITIES = { video: [2160, 1440, 1080, 720, 480, 360], audio: [320, 256, 192, 128] };
   const PROFILES = {
-    balanced: { name: 'Dengeli', fmt: 'mp4', q: 1080 },
-    best: { name: 'En iyi kalite', fmt: 'mp4', q: 'best' },
-    audio: { name: 'Yalnızca ses', fmt: 'mp3', q: 'best' },
-    saver: { name: 'Veri tasarrufu', fmt: 'mp4', q: 480 },
-    custom: { name: 'Özel profil' },
+    balanced: { fmt: 'mp4', q: 1080 },
+    best: { fmt: 'mp4', q: 'best' },
+    audio: { fmt: 'mp3', q: 'best' },
+    saver: { fmt: 'mp4', q: 480 },
+    custom: {},
   };
   const WEBM_RATIO = 0.76; // sample WebM files are this much smaller than MP4
   const kindOf = (fmt) => (fmt === 'mp4' || fmt === 'webm' ? 'video' : 'audio');
@@ -33,10 +37,11 @@ window.createExtension = ({ samples, data, createEngine, storage }) => {
 
   const KEY = 'vywo-extension';
   const DEFAULTS = {
-    theme: 'system', overlay: true, corner: 'tr', profile: 'best', fmt: 'mp4', q: 'best',
+    language: 'en', theme: 'system', overlay: true, corner: 'tr', profile: 'best', fmt: 'mp4', q: 'best',
     quick: true, warn: true, auto: true, sites: [],
   };
   const VALID = {
+    language: (v) => typeof v === 'string', // unknown ones are handled by Locales/i18n.js
     theme: (v) => ['system', 'light', 'dark'].includes(v),
     corner: (v) => ['tl', 'tr', 'bl', 'br'].includes(v),
     profile: (v) => Object.hasOwn(PROFILES, v),
@@ -72,9 +77,9 @@ window.createExtension = ({ samples, data, createEngine, storage }) => {
     conn: 'connected', // connected, connecting, lost, closed, mismatch
     // The truth on the desktop side. intake: whether it takes new requests.
     world: { app: true, bridge: true, protocol: true, intake: true },
-    desktop: { screen: 'Ana ekran', media: null, log: [] },
+    desktop: { screen: 'home', media: null, log: [] },
     popup: { tab: 'media', settings: false, detail: null, fullTitle: false, note: null, ask: null },
-    overlay: { mode: 'idle', ask: null, text: '' }, // idle, menu, ask, ok, error
+    overlay: { mode: 'idle', ask: null, text: null }, // idle, menu, ask, ok, error
     player: { playing: false, at: 0, full: false },
   };
 
@@ -85,7 +90,7 @@ window.createExtension = ({ samples, data, createEngine, storage }) => {
     return () => listeners[name].splice(listeners[name].indexOf(fn), 1);
   };
   const changed = () => emit('change');
-  const say = (text) => emit('say', text);
+  const say = (message) => emit('say', message);
   ext.changed = changed;
 
   // One named timer per purpose: starting it again replaces the earlier one.
@@ -107,8 +112,8 @@ window.createExtension = ({ samples, data, createEngine, storage }) => {
     ext.popup.note = text ? { tone, text, actions } : null;
     if (text) say(text);
   };
-  const logged = (text) => {
-    ext.desktop.log.unshift(`${new Date().toLocaleTimeString('tr-TR')}  ${text}`);
+  const logged = (key, params) => {
+    ext.desktop.log.unshift({ at: new Date(), key, params });
     ext.desktop.log.length = Math.min(ext.desktop.log.length, 30);
   };
 
@@ -127,17 +132,17 @@ window.createExtension = ({ samples, data, createEngine, storage }) => {
   };
   ext.resetPrefs = () => {
     ext.overlayOff = false;
-    ext.prefs = { ...DEFAULTS, sites: [] };
+    ext.prefs = { ...DEFAULTS, language: ext.prefs.language, sites: [] }; // the user must still be able to read this
     ext.picks = {};
     save();
-    note('ok', 'Ayarlar varsayılana döndü.');
+    note('ok', msg('prefs.resetDone'));
     changed();
   };
   ext.toggleSite = (site) => {
     const { sites } = ext.prefs;
     ext.overlay.mode = 'idle';
     ext.setPref({ sites: sites.includes(site) ? sites.filter((s) => s !== site) : [...sites, site] });
-    say(ext.prefs.sites.includes(site) ? `Video butonu ${site} için kapandı.` : `Video butonu ${site} için açıldı.`);
+    say(msg(ext.prefs.sites.includes(site) ? 'prefs.siteOff' : 'prefs.siteOn', { site }));
   };
   ext.overlayOn = () => ext.prefs.overlay && !ext.overlayOff;
   ext.overlayShown = () =>
@@ -195,11 +200,11 @@ window.createExtension = ({ samples, data, createEngine, storage }) => {
     ext.popup.detail = ext.popup.ask = null;
     ext.overlay.mode = 'idle';
     note();
-    say('Sayfa taranıyor.');
+    say(msg('media.scanSpoken'));
     after('scan', 1400, () => {
       page.state = page.next;
       const count = ext.mediaCount();
-      say(count ? `${count} medya bulundu.` : 'İndirilebilir medya bulunamadı.');
+      say(count ? msg('media.found', { count }) : msg('media.foundNone'));
       changed();
     });
     changed();
@@ -241,9 +246,9 @@ window.createExtension = ({ samples, data, createEngine, storage }) => {
   };
 
   const OFFLINE = {
-    lost: 'Bağlantı kurulamadı.',
-    closed: 'VYWO kapalı.',
-    mismatch: 'Uygulama sürümü eski.',
+    lost: msg('connection.failedLost'),
+    closed: msg('connection.failedClosed'),
+    mismatch: msg('connection.failedMismatch'),
   };
   /* Outbox: every request passes through this list, in the order it was made.
      An entry keeps the choice as it was then. It leaves the list only when the
@@ -256,15 +261,15 @@ window.createExtension = ({ samples, data, createEngine, storage }) => {
   ext.openCount = () => ext.jobs().filter((j) => OPEN.includes(j.state)).length + ext.outbox.length;
   const matches = (job, { media, r }) => job.key === media.key && job.fmt === r.fmt && job.q === r.q;
   const waitText = () => {
-    const n = ext.outbox.length;
-    if (ext.conn === 'connecting') return n > 1 ? `${n} istek bağlanınca gönderilecek.` : 'Bağlanınca gönderilecek.';
-    return `${OFFLINE[ext.conn]} ${n > 1 ? `${n} istek` : 'İstek'}, bağlantı kurulunca gönderilir.`;
+    const count = ext.outbox.length;
+    if (ext.conn === 'connecting') return msg('outbox.sendWhenConnected', { count });
+    return [OFFLINE[ext.conn], msg('outbox.sendLater', { count })];
   };
   const showHeld = (from, ids) => {
     const waits = ext.conn === 'connecting';
     if (from === 'overlay') {
       stop('overlay');
-      RESULT.overlay('bad', waits ? 'Bağlanıyor…' : OFFLINE[ext.conn]);
+      RESULT.overlay('bad', waits ? msg('connection.connectingShort') : OFFLINE[ext.conn]);
     } else {
       note(waits ? 'info' : 'bad', waitText(), ['drop']);
       ext.popup.note.ids = ids;
@@ -289,7 +294,7 @@ window.createExtension = ({ samples, data, createEngine, storage }) => {
     for (const j of added) {
       if (!engine.jobs.some((x) => x.request === j.request)) continue;
       taken.set(j.request, 'added');
-      logged(`Kuyruğa eklendi: ${j.title} (${ext.formatName(j)})`);
+      logged('desk.logAdded', { title: j.title, format: ext.formatName(j) });
     }
     return taken;
   };
@@ -306,16 +311,16 @@ window.createExtension = ({ samples, data, createEngine, storage }) => {
     ext.outbox = ext.outbox.filter((e) => !taken.has(e.id));
     return { ...sum, sent: sum.added + sum.retried };
   };
-  const REFUSED = 'Aktarılamadı.'; // the button on the video has room for one word
-  const failText = (n) => `${n > 1 ? `${n} istek` : 'İstek'} masaüstüne aktarılamadı.`;
+  const REFUSED = msg('outbox.refused'); // the button on the video has room for one word
+  const failText = (count) => msg('outbox.failed', { count });
 
   // The only way to give up a waiting request. which: one id, a list, or nothing for all.
   ext.drop = (which, from = 'popup') => {
     const ids = which === undefined ? null : [which].flat();
     const gone = ext.outbox.filter((e) => !ids || ids.includes(e.id));
     ext.outbox = ext.outbox.filter((e) => !gone.includes(e));
-    if (ext.overlay.mode === 'error') ext.overlay = { mode: 'idle', ask: null, text: '' };
-    const text = !gone.length ? '' : gone.length > 1 ? `${gone.length} istek iptal edildi.` : `İstek iptal edildi: ${gone[0].job.title}`;
+    if (ext.overlay.mode === 'error') ext.overlay = { mode: 'idle', ask: null, text: null };
+    const text = !gone.length ? null : gone.length > 1 ? msg('outbox.cancelledMany', { count: gone.length }) : msg('outbox.cancelledOne', { title: gone[0].job.title });
     if (from === 'popup') note('info', text);
     else {
       ext.popup.note = null; // it may still offer to cancel what is gone
@@ -332,7 +337,7 @@ window.createExtension = ({ samples, data, createEngine, storage }) => {
     else {
       const { failed } = deliver();
       if (failed) RESULT[from]('bad', from === 'overlay' ? REFUSED : failText(failed), ['queue']);
-      else RESULT[from]('ok', 'Kuyruğa eklendi.', ['queue']);
+      else RESULT[from]('ok', msg('jobs.added'), ['queue']);
     }
     changed();
   };
@@ -386,23 +391,23 @@ window.createExtension = ({ samples, data, createEngine, storage }) => {
         const [{ media }] = again;
         const waiting = ext.waitingFor(media.key).at(-1);
         const old = waiting?.job || known.findLast((j) => j.key === media.key);
-        const where = waiting ? 'zaten gönderilmeyi bekliyor' : old.state === 'done' ? 'daha önce indirildi' : 'zaten kuyrukta';
+        const one = waiting ? 'ask.againWaiting' : old.state === 'done' ? 'ask.againDone' : 'ask.againQueued';
         return ask({
           kind: 'again',
-          text: wants.length > 1 ? `Seçilenlerden ${again.length} medya kuyrukta veya daha önce indirilmiş.` : `Bu medya ${where}: ${ext.formatName(old)}.`,
+          text: wants.length > 1 ? msg('ask.againMany', { count: again.length }) : msg(one, { format: ext.formatName(old) }),
         });
       }
       if (!ext.prefs.quick) {
         const [{ media, r }] = wants;
-        const what = wants.length > 1 ? `${left} medya` : `${ext.formatName(r)}${media.unknown ? ', boyutu bilinmiyor' : ''}`;
-        return ask({ kind: 'confirm', text: `${what} indirilsin mi?` });
+        const text = wants.length > 1 ? msg('ask.confirmMany', { count: left }) : msg(media.unknown ? 'ask.confirmUnknown' : 'ask.confirm', { format: ext.formatName(r) });
+        return ask({ kind: 'confirm', text });
       }
     }
 
     if (from === 'popup') ext.selected.clear();
     if (!left) {
       if (held && from === 'overlay') showHeld(from); // the menu says why it waits
-      else RESULT[from]('info', held ? 'Zaten gönderilmeyi bekliyor.' : 'Zaten kuyrukta.', ['queue']);
+      else RESULT[from]('info', msg(held ? 'outbox.already' : 'jobs.already'), ['queue']);
       return changed();
     }
     resend.forEach((e) => (e.state = 'waiting'));
@@ -415,10 +420,10 @@ window.createExtension = ({ samples, data, createEngine, storage }) => {
     }
     const sum = deliver();
     const already = skipped + sum.known;
-    const tail = already ? ` ${already} medya zaten kuyruktaydı.` : '';
+    const tail = already ? [msg('jobs.alreadySome', { count: already })] : [];
     if (sum.failed) RESULT[from]('bad', from === 'overlay' ? REFUSED : failText(sum.failed), ['queue']);
-    else if (wants.length > 1) RESULT[from]('ok', `${sum.sent} medya kuyruğa eklendi.${tail}`, ['queue']);
-    else RESULT[from]('ok', sum.retried ? 'Yeniden deneniyor.' : 'Kuyruğa eklendi.', ['queue']);
+    else if (wants.length > 1) RESULT[from]('ok', [msg('jobs.addedMany', { count: sum.sent }), ...tail], ['queue']);
+    else RESULT[from]('ok', sum.retried ? msg('jobs.retrying') : msg('jobs.added'), ['queue']);
     changed();
   };
   ext.answer = (from, value) => {
@@ -444,7 +449,7 @@ window.createExtension = ({ samples, data, createEngine, storage }) => {
   ext.cancel = control((id) => {
     const { title, state } = engine.find(id);
     undo = engine.remove([id]);
-    note('info', state === 'failed' ? `Listeden kaldırıldı: ${title}` : `İptal edildi: ${title}`, ['undo']);
+    note('info', msg(state === 'failed' ? 'queue.dropped' : 'queue.cancelled', { title }), ['undo']);
   });
   ext.undo = () => {
     if (undo && ext.conn === 'connected') undo();
@@ -484,25 +489,25 @@ window.createExtension = ({ samples, data, createEngine, storage }) => {
     ext.paused = null;
     const before = ext.conn;
     setConn('connecting');
-    if (ext.overlay.mode === 'error') ext.overlay.text = 'Bağlanıyor…';
-    say('Masaüstüne bağlanılıyor.');
+    if (ext.overlay.mode === 'error') ext.overlay.text = msg('connection.connectingShort');
+    say(msg('connection.connectingSpoken'));
     after('connect', 1200, () => {
       const { app, bridge, protocol } = ext.world;
       setConn(!app ? 'closed' : !bridge ? 'lost' : !protocol ? 'mismatch' : 'connected');
       if (ext.conn === 'connected') {
-        logged('Eklenti bağlandı');
+        logged('desk.logConnected');
         ext.outbox.forEach((e) => (e.state = 'waiting')); // a new connection is a new try
         const { sent, known, failed } = deliver();
         const done = sent + known;
         if (ext.overlay.mode === 'error') {
           if (failed) ext.overlay.text = REFUSED;
-          else if (done) RESULT.overlay('ok', done > 1 ? `${done} istek gönderildi.` : 'Kuyruğa eklendi.');
+          else if (done) RESULT.overlay('ok', done > 1 ? msg('outbox.sent', { count: done }) : msg('jobs.added'));
           else ext.overlay.mode = 'idle';
         }
-        const hello = before === 'lost' ? 'Yeniden bağlandı.' : 'Masaüstüne bağlandı.';
-        if (failed) note('bad', `${hello} ${failText(failed)}`, ['queue']);
-        else if (done) note('ok', `${hello} ${done > 1 ? `${done} istek` : 'Bekleyen istek'} kuyruğa aktarıldı.`, ['queue']);
-        else note(before === 'lost' ? 'ok' : 'info', before === 'lost' ? `${hello} Kuyruk güncellendi.` : hello);
+        const hello = msg(before === 'lost' ? 'connection.again' : 'connection.established');
+        if (failed) note('bad', [hello, failText(failed)], ['queue']);
+        else if (done) note('ok', [hello, msg('outbox.delivered', { count: done })], ['queue']);
+        else note(before === 'lost' ? 'ok' : 'info', before === 'lost' ? [hello, msg('connection.queueUpdated')] : hello);
         const screen = opening;
         opening = null;
         // The result of a waiting download is more important than the message about a screen.
@@ -542,11 +547,14 @@ window.createExtension = ({ samples, data, createEngine, storage }) => {
   const show = ({ from, screen, key, r }, quiet = false) => {
     ext.desktop.screen = screen;
     ext.desktop.media = key ? { key, r } : null;
-    logged(key ? `Açıldı: ${data.media[key].title}` : `Ekran açıldı: ${screen}`);
-    if (!quiet) RESULT[from]('ok', key ? 'Masaüstünde açıldı.' : `Masaüstünde ${screen} açıldı.`, []);
+    const name = msg(`navigation.${screen}`);
+    if (key) logged('desk.logOpened', { title: data.media[key].title });
+    else logged('desk.logScreen', { screen: name });
+    if (!quiet) RESULT[from]('ok', key ? msg('desk.opened') : msg('desk.screenOpened', { screen: name }), []);
   };
   // Starts the app if needed, then opens a screen or hands over a media.
-  ext.openDesktop = (from, screen = 'Ana ekran', key = null) => {
+  // screen: a name under "navigation" in Locales.
+  ext.openDesktop = (from, screen = 'home', key = null) => {
     if (key && data.media[key].block) return;
     const target = { from, screen, key, r: key && ext.plan(key) };
     if (ext.conn === 'connected') {
@@ -561,7 +569,7 @@ window.createExtension = ({ samples, data, createEngine, storage }) => {
   };
   ext.updateDesktop = () => {
     ext.world.protocol = true;
-    logged('Uygulama güncellendi');
+    logged('desk.logUpdated');
     ext.connect();
   };
 
@@ -593,7 +601,7 @@ window.createExtension = ({ samples, data, createEngine, storage }) => {
 
   ext.toggleMenu = (open = ext.overlay.mode === 'idle' || ext.overlay.mode === 'ok') => {
     stop('overlay');
-    ext.overlay = { mode: open ? 'menu' : 'idle', ask: null, text: '' };
+    ext.overlay = { mode: open ? 'menu' : 'idle', ask: null, text: null };
     changed();
   };
 
@@ -609,9 +617,9 @@ window.createExtension = ({ samples, data, createEngine, storage }) => {
     ext.world = { app: true, bridge: true, protocol: true, intake: true };
     ext.conn = 'connected';
     ext.popup = { tab: s.tab || 'media', settings: false, detail: null, fullTitle: false, note: null, ask: null };
-    ext.overlay = { mode: 'idle', ask: null, text: '' };
+    ext.overlay = { mode: 'idle', ask: null, text: null };
     ext.overlayOff = Boolean(s.overlayOff);
-    ext.desktop = { screen: 'Ana ekran', media: null, log: [] };
+    ext.desktop = { screen: 'home', media: null, log: [] };
     openPage(s.page || 'single');
     if (s.jobs) engine.addAll(s.jobs.map(([key, fmt, q, state, share = 0]) => {
       const media = data.media[key];
@@ -635,7 +643,7 @@ window.createExtension = ({ samples, data, createEngine, storage }) => {
       download: () => {
         ext.request('popup', [key]);
         ext.popup.tab = 'downloads';
-        RESULT.overlay('ok', 'Kuyruğa eklendi.');
+        RESULT.overlay('ok', msg('jobs.added'));
       },
       ask: () => {
         ext.request('overlay', [key]);
@@ -650,10 +658,10 @@ window.createExtension = ({ samples, data, createEngine, storage }) => {
   engine.on('change', changed);
   engine.on('tick', () => emit('tick'));
   engine.on('finish', (job) => {
-    logged(`Tamamlandı: ${job.title}`);
-    if (ext.conn === 'connected') say(`Tamamlandı: ${job.title}`);
+    logged('log.done', { title: job.title });
+    if (ext.conn === 'connected') say(msg('queue.finished', { title: job.title }));
   });
-  engine.on('fail', (job) => ext.conn === 'connected' && say(`Başarısız: ${job.title}`));
+  engine.on('fail', (job) => ext.conn === 'connected' && say(msg('jobs.failedSpoken', { title: job.title })));
 
   ext.formatName = ({ fmt, q }) => `${fmt === 'webm' ? 'WebM' : fmt.toUpperCase()} · ${q}${kindOf(fmt) === 'video' ? 'p' : ' kbps'}`;
   openPage('single');

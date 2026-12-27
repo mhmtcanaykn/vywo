@@ -1,5 +1,5 @@
 /* The preview around the extension. Dashed lines and monospace text mark what is
-   not part of the product, like the "Senaryolar" menu of the desktop prototype. */
+   not part of the product, like the "Scenarios" menu of the desktop prototype. */
 
 :root {
   --sh-bg: #dcdee6;
@@ -48,6 +48,8 @@ body { overflow: auto; background: var(--sh-bg); color: var(--sh-text); }
 .sh-seg label + label { margin-left: 4px; }
 .sh-seg input:checked + span { border-style: solid; background: var(--sh-on); color: var(--sh-on-text); }
 .sh-check { display: inline-flex; align-items: center; gap: 7px; min-height: 30px; }
+.sh-pick { display: inline-flex; align-items: center; gap: 8px; }
+.sh-pick span { color: var(--sh-soft); }
 .sh-check input { width: 16px; height: 16px; margin: 0; accent-color: var(--sh-on); }
 .sh-world .sh-check { margin-right: 14px; }
 #hint:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 10px; }
@@ -55,6 +57,10 @@ body { overflow: auto; background: var(--sh-bg); color: var(--sh-text); }
 main#stage { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 28px; padding: 24px 20px 48px; overflow: visible; container: none; }
 .slot { width: min(calc(var(--popup) * var(--scale, 1)), 100%); min-width: 0; }
 .slot-name { margin-bottom: 8px; color: var(--sh-soft); font: 500 12.5px/1.4 var(--vywo-mono); }
+/* An enlarged window keeps its width. Where the page is narrower, the window scrolls
+   sideways in its own area instead of being squeezed (B-29). */
+.scaled .slot-in { position: relative; overflow-x: auto; padding-bottom: 14px; scrollbar-color: var(--sh-line) transparent; }
+.scaled .popup { width: var(--popup); }
 .slot .popup { zoom: var(--scale, 1); border-radius: 12px; box-shadow: var(--shadow); }
 
 /* Made-up website */
