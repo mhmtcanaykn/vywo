@@ -121,6 +121,42 @@
     setTimeout(() => (live.textContent = text), 60);
   };
 
+  /* Messages get a strip of their own above or below the page, so they never lie
+     over a control. The strip goes where it hides the fewest controls and never
+     where the control in use is. A strip at the top also scrolls the page by its
+     own height, so nothing moves under the pointer. */
+  const toasts = $('#toasts');
+  const strip = { side: 'bottom', size: 0 };
+  const placeToasts = (added) => {
+    const size = toasts.children.length ? toasts.offsetHeight + 16 : 0;
+    let { side } = strip;
+    if (added) {
+      const area = main.getBoundingClientRect();
+      const top = area.top - (side === 'top' ? strip.size : 0);
+      const bottom = area.bottom + (side === 'bottom' ? strip.size : 0);
+      const hidden = (at) => {
+        const [from, to] = at === 'top' ? [top, top + size] : [bottom - size, bottom];
+        const list = $$('button, a, input, select, textarea, summary', main).filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.height && r.bottom > from && r.top < to;
+        });
+        return { count: list.length, used: list.some((el) => el === document.activeElement || el.matches(':hover')) };
+      };
+      const other = side === 'top' ? 'bottom' : 'top';
+      const [here, there] = [hidden(side), hidden(other)];
+      if (here.used !== there.used ? here.used : !strip.size && here.count > there.count) side = other;
+    }
+    const topOf = (s) => (s.side === 'top' ? s.size : 0);
+    const above = topOf({ side, size });
+    const scroll = main.scrollTop + above - topOf(strip);
+    Object.assign(strip, { side: size ? side : 'bottom', size });
+    toasts.dataset.side = side;
+    main.style.setProperty('--strip', `${above}px`);
+    main.style.marginBlock = `${above}px ${size - above}px`;
+    if (main.scrollTop !== scroll) main.scrollTop = scroll;
+  };
+  new ResizeObserver(() => placeToasts()).observe(toasts); // text wraps in a narrower window
+
   let lastUndo = null;
   const toast = (text, action) => {
     const el = document.createElement('div');
@@ -133,6 +169,7 @@
       if (lastUndo === run) lastUndo = null;
       const hadFocus = el.contains(document.activeElement);
       el.remove();
+      placeToasts();
       if (hadFocus) $('.page:not([hidden]) h1').focus();
     };
     const run = () => {
@@ -155,9 +192,10 @@
       }
       el.querySelector('.btn').onclick = run;
     }
-    const box = $('#toasts');
-    box.append(el);
-    if (box.children.length > 3) box.firstElementChild.remove();
+    toasts.append(el);
+    if (toasts.children.length > 3) toasts.firstElementChild.remove();
+    placeToasts(true);
+    toasts.scrollTop = toasts.scrollHeight; // three long messages can be higher than their area
     wait();
   };
   const undoable = (text, run) => toast(text, { label: 'Geri al', run, undo: true });
@@ -1112,7 +1150,9 @@
       // While one of the two is wrong, both keep what was typed.
       if (!studio.draft && document.activeElement !== $(`#st-${id}`)) $(`#st-${id}`).value = clock(value);
     }
-    $('#st-time').textContent = `${clock(studio.timer ? Math.round(at) : at)} / ${clock(item.sec)}`;
+    // Whole seconds are calmer while playing, but only a whole length allows them.
+    const steady = studio.timer && Number.isInteger(item.sec);
+    $('#st-time').textContent = `${clock(steady ? Math.round(at) : at)} / ${clock(item.sec)}`;
     $$('[data-tool]').forEach((el) => (el.hidden = el.dataset.tool !== out.tool));
     if (!studio.named) $('#st-name').value = `${item.title.replace(ILLEGAL, '')} (${out.label})`;
     $('#st-ext').textContent = `.${out.fmt}`;

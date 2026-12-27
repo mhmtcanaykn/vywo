@@ -10,6 +10,7 @@
     "test": "node --test --test-concurrency=1",
     "test:engine": "node --test engine.test.js",
     "test:regression": "node --test engine.test.js regression.test.js",
+    "test:extension": "node --test --test-concurrency=1 extension-model.test.js extension.test.js extension-states.test.js",
     "perf": "node perf.js"
   },
   "devDependencies": {

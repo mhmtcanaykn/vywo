@@ -21,3 +21,6 @@ Kuyruk tek örnek işlem gösterir. Yeni seçim önceki örneğin yerini alır.
 Renkleri ve logoları paketin diğer klasörlerinden alır. Dosyayı tek başına taşıma.
 Örnek verilerle çalışır, dosya indirmez. Hata ve boş ekranları sağ alttaki Senaryolar
 düğmesinden açabilirsin.
+06_UI_Design/Browser_Extension.html tarayıcı eklentisinin etkileşimli prototipidir.
+Çift tıklayarak Chrome veya Edge ile aç. Görünümü, temayı ve senaryoyu üstteki
+kontrollerden seç. Gerçek bir eklenti değildir, sitelere bağlanmaz ve dosya indirmez.

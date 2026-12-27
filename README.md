@@ -5,7 +5,7 @@
 <p align="center">
   <a href="RELEASE_NOTES.md"><img src="VYWO/05_GitHub/Version.svg" alt="Version: v0.1.0-alpha.1"></a>
   <a href="ROADMAP.md"><img src="VYWO/05_GitHub/Status.svg" alt="Status: Prototype"></a>
-  <a href="TESTING.md"><img src="VYWO/05_GitHub/Tests.svg" alt="Tests: 270 passed"></a>
+  <a href="TESTING.md"><img src="VYWO/05_GitHub/Tests.svg" alt="Tests: 499 passed"></a>
   <a href="LICENSE"><img src="VYWO/05_GitHub/License.svg" alt="License: MIT"></a>
 </p>
 
@@ -47,7 +47,7 @@ Other limitations are listed in the [release notes](RELEASE_NOTES.md).
 
 ## Tests
 
-The current development suite has 270 tests. v0.1.0-alpha.1 was published with 240. You need Node.js 22 or later and an installed Chrome or Edge.
+The current development suite has 278 tests for the desktop prototype and 221 for the browser extension prototype. v0.1.0-alpha.1 was published with 240. You need Node.js 22 or later and an installed Chrome or Edge.
 
 ```
 cd tests

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VYWO tarayıcı eklentisi, prototip</title>
+<link rel="icon" href="../07_Website/Favicon.svg">
+<link rel="stylesheet" href="../01_Brand_Guidelines/Design_Tokens.css">
+<link rel="stylesheet" href="Desktop_App/app.css">
+<link rel="stylesheet" href="Browser_Extension/extension.css">
+<link rel="stylesheet" href="Browser_Extension/preview.css">
+</head>
+<body>
+
+<svg hidden>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><path d="M5 8.5h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1zM7 4.5h10M10.5 11.7v5l4-2.5z"/></symbol>
+  <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M9.5 6.5V6a2 2 0 1 1 4 0v.5H17a1 1 0 0 1 1 1V11h.5a2 2 0 1 1 0 4H18v4a1 1 0 0 1-1 1h-3.5v-.5a2 2 0 1 0-4 0v.5H6a1 1 0 0 1-1-1v-4h.5a2 2 0 1 0 0-4H5V7.5a1 1 0 0 1 1-1z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7.5h8.5M17.5 7.5H20M4 16.5h2.5M11.5 16.5H20M17.5 7.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM11.5 16.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24"><path d="M19.7 14.5A8 8 0 1 1 18 6.7l2 2.1M20 4.5v4.3h-4.3"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 7.5a1 1 0 0 1 1-1h4.5l2 2H19a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M17 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM15.3 15.8 20 20.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.5 4.3 4.3 8.7-9.6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4.5 3.5 19.5h17zM12 10.5v4M12 17v.1"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6.5 10.5h11a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-7.5a1 1 0 0 1 1-1zM8.5 10.5V8a3.5 3.5 0 1 1 7 0v2.5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9.5 9h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM5.5 15h-.5a.5.5 0 0 1-.5-.5V5a1 1 0 0 1 1-1h9a.5.5 0 0 1 .5.5V5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM4.3 10h15.4M4.3 14h15.4M12 4c4.7 4.7 4.7 11.3 0 16-4.7-4.7-4.7-11.3 0-16z"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6.5v11M15 6.5v11"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.5 6v12l9.5-6z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-desktop" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM12 16v3.5M8.5 19.5h7"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M5 11a7.2 7.2 0 0 1 12.6-3.8L19.5 9M19.5 5v4h-4M19 13a7.2 7.2 0 0 1-12.6 3.8L4.5 15M4.5 19v-4h4"/></symbol>
+  <symbol id="i-unlink" viewBox="0 0 24 24"><path d="m13.8 7 1.6-1.6a3.6 3.6 0 0 1 5.1 5.1L18.6 12.4M10.2 17l-1.6 1.6a3.6 3.6 0 0 1-5.1-5.1l1.9-1.9M8 4.5v2.3M4.5 8h2.3M16 19.5v-2.3M19.5 16h-2.3"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 4v7.5M7.3 7a7 7 0 1 0 9.4 0"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5.5M5.5 12 11 6.5M5.5 12l5.5 5.5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M15.5 8.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0zM5 19.5c.6-3.6 3.4-5 7-5s6.4 1.4 7 5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM12 11.5V16M12 8.2v.1"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M9 5H5v4M15 5h4v4M9 19H5v-4M15 19h4v-4"/></symbol>
+  <symbol id="w" viewBox="0 0 100 100"><path d="M12 24 31 76 50 43 69 76 88 24"/></symbol>
+</svg>
+
+<!-- Preview controls. They are not part of the extension. -->
+<header class="sh">
+  <div class="sh-top">
+    <h1>VYWO tarayıcı eklentisi <small>Tasarım önizlemesi, örnek verilerle</small></h1>
+    <nav class="sh-views" aria-label="Görünümler">
+      <a href="#popup" data-view="popup">Eklenti penceresi</a>
+      <a href="#overlay" data-view="overlay">Video butonu</a>
+      <a href="#desktop" data-view="desktop">Masaüstü bağlantısı</a>
+      <a href="#components" data-view="components">Bileşenler</a>
+    </nav>
+  </div>
+  <div class="sh-row">
+    <div class="sh-sc">
+      <button class="sh-btn" type="button" data-s="prev" aria-label="Önceki senaryo"><svg class="i prev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      <label><span class="vh">Senaryo</span><select id="sc"></select></label>
+      <button class="sh-btn" type="button" data-s="next" aria-label="Sonraki senaryo"><svg class="i next" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      <button class="sh-btn" type="button" data-s="reset" title="Senaryoyu başa alır. Eklenti ayarları korunur.">Simülasyonu sıfırla</button>
+    </div>
+    <fieldset class="sh-seg"><legend>Tema</legend>
+      <label><input type="radio" name="sh-theme" value="light"><span>Açık</span></label>
+      <label><input type="radio" name="sh-theme" value="dark"><span>Koyu</span></label>
+      <label><input type="radio" name="sh-theme" value="system"><span>Sistem</span></label>
+    </fieldset>
+    <label class="sh-check"><input type="checkbox" id="sh-compare">İki temayı yan yana göster</label>
+    <fieldset class="sh-seg" id="sh-width"><legend>Genişlik</legend>
+      <label><input type="radio" name="sh-width" value="380"><span>380 px</span></label>
+      <label><input type="radio" name="sh-width" value="320"><span>320 px</span></label>
+    </fieldset>
+    <fieldset class="sh-seg" id="sh-scale"><legend>Ölçek</legend>
+      <label><input type="radio" name="sh-scale" value="1"><span>Gerçek boyut</span></label>
+      <label><input type="radio" name="sh-scale" value="1.5"><span>%150</span></label>
+    </fieldset>
+    <fieldset class="sh-world" id="sh-world"><legend>Masaüstü durumu</legend>
+      <label class="sh-check"><input type="checkbox" data-world="app">Uygulama açık</label>
+      <label class="sh-check"><input type="checkbox" data-world="bridge">Köprüye ulaşılıyor</label>
+      <label class="sh-check"><input type="checkbox" data-world="protocol">Sürüm uyumlu</label>
+      <label class="sh-check"><input type="checkbox" data-world="intake">İstekleri kabul ediyor</label>
+    </fieldset>
+  </div>
+  <div id="hint"></div>
+</header>
+
+<main id="stage"></main>
+<div class="vh" id="live" role="status"></div>
+
+<script src="Desktop_App/samples.js"></script>
+<script src="Desktop_App/engine.js"></script>
+<script src="Browser_Extension/data.js"></script>
+<script src="Browser_Extension/model.js"></script>
+<script src="Browser_Extension/ui.js"></script>
+<script src="Browser_Extension/popup.js"></script>
+<script src="Browser_Extension/overlay.js"></script>
+<script src="Browser_Extension/preview.js"></script>
+</body>
+</html>

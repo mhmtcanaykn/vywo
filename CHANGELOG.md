@@ -14,10 +14,31 @@ Changes on the `develop` branch after v0.1.0-alpha.1. They are not part of a pub
 - Fractional clip times are kept. A range of `1.5` to `2` stays 0.5 seconds in the preview, Studio, the queue card and the export, and is shown as `00:01.5` instead of being rounded or widened to a second (B-13).
 - Returning to cutting in Studio moves the playback position into the selected range (B-14).
 - Leaving Studio pauses its preview and keeps the position. Restarting playback updates the position marker at once (B-15).
+- Notifications in the desktop prototype no longer cover controls. They get a strip of their own above or below the page, and the page does not move under the pointer (B-18).
+- The Studio playback counter does not exceed the total of a source with a fractional length (B-19).
+
+The following issues were found and fixed in the browser extension prototype before its first release:
+
+- All requests made without a desktop connection are kept and sent in order after reconnecting. Before, a newer request replaced the waiting one (B-20).
+- Closing a message or menu, pressing Escape, changing tabs or settings and scanning again no longer cancel a waiting request (B-21).
+- Messages no longer move the main buttons of the extension window, and a double click cannot trigger a control that has just appeared under the pointer (B-22).
 
 ### Added
 
-- 30 regression tests for B-11 to B-15 in both themes. The suite now has 270 tests.
+- **Browser extension prototype** in `VYWO/06_UI_Design/Browser_Extension.html`. It runs on sample data. It is not an installable extension and does not download anything.
+  - Extension window with media, downloads and settings screens, download profiles, formats and qualities that depend on the media, and bulk download for pages with several media.
+  - Download button on a simulated video player. It can be moved to any corner, turned off per site, and is hidden in full screen.
+  - Simulated desktop connection with lost connection, closed app, version mismatch and reconnection. The extension window, the video button and the simulated desktop share one state.
+  - List of requests that wait for the desktop, with their number, single and full cancellation, and requests that could not be transferred.
+  - Duplicate check. The same unfinished download is never added twice.
+  - Preview with 24 scenarios, light, dark and system themes, a side-by-side comparison and a component library.
+- Design document for the extension in `docs/BROWSER_EXTENSION_DESIGN.md`.
+- 221 tests for the extension prototype.
+- 38 regression tests for B-11 to B-15, B-18, B-19 and B-23 in both themes. The desktop suite now has 278 tests.
+
+### Changed
+
+- Layout tests wait for the browser to draw a frame after a new window size instead of a fixed time (B-23). A B-12 test no longer depends on how quickly two clicks follow each other.
 
 ## [v0.1.0-alpha.1] - 2026-12-26
 

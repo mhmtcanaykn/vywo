@@ -4,7 +4,7 @@
 
 VYWO brings link-based media downloads, a download queue and basic media editing together in one desktop app.
 
-**Next goal:** stage 06.2, Browser Extension UI/UX Design. Stage 06.1 was completed on 27 December 2026. v0.1.0-alpha.1 was published on 26 December 2026. Stage 05 was approved on 26 December 2026. The current design is a starting point and may change in later releases. The prototype runs on sample data. A real download engine will be connected in stage 08.
+**Next goal:** independent verification of the browser extension prototype and the QA 1.6 fixes in stage 06.6. The design of stages 06.3 to 06.5 was approved by the project owner on 27 December 2026. Stage 06.1 was completed on 27 December 2026. v0.1.0-alpha.1 was published on 26 December 2026. Stage 05 was approved on 26 December 2026. The current design is a starting point and may change in later releases. The prototype runs on sample data. A real download engine will be connected in stage 08.
 
 ## Stages
 
@@ -15,7 +15,7 @@ VYWO brings link-based media downloads, a download queue and basic media editing
 | 03 | GIF animation | Done |
 | 04 | Download flow prototype | Done |
 | 05 | Detailed desktop interface and user experience | Done |
-| 06 | Browser extension design | 06.1 done, 06.2 next |
+| 06 | Browser extension design | 06.1 to 06.5 done, 06.6 waiting for independent verification |
 | 07 | Software architecture | Planned |
 | 08 | Python engine integration | Planned |
 | 09 | GitHub project setup | Planned |
@@ -71,11 +71,31 @@ Fixes for B-11 to B-17 passed independent verification in QA 1.5 with a GO decis
 - [x] Independent review and approval of the fixes
 - [x] Full test suite: Chrome 270/270, Edge 270/270, with no failed, cancelled or skipped tests
 
-### 06.2: Browser Extension UI/UX Design (next, not started)
+### 06.2: Design decisions (completed 27 December 2026)
 
-- [ ] Show detected media, the selected profile and the desktop connection status in the extension window.
-- [ ] Design the quick download and open-in-desktop flows.
-- [ ] Show what the user can do when the app is closed or no media is found.
+- [x] Hybrid approach approved: everyday downloads in the extension, advanced work in the desktop app
+- [x] Popup size, visual language, themes, motion and accessibility targets recorded in [docs/BROWSER_EXTENSION_DESIGN.md](docs/BROWSER_EXTENSION_DESIGN.md)
+
+### 06.3: Extension window and video button (design approved 27 December 2026)
+
+- [x] Media, downloads and settings screens, including several media on one page
+- [x] Download button on the video player
+
+### 06.4: Interactive prototype (design approved 27 December 2026)
+
+- [x] `VYWO/06_UI_Design/Browser_Extension.html` with four views, theme comparison and 24 scenarios
+
+### 06.5: Desktop connection simulation (design approved 27 December 2026)
+
+- [x] Shared state between the popup, the video button and the simulated desktop
+- [x] Connection loss, closed app, version mismatch, reconnection and duplicate checks
+
+### 06.6: Independent QA (waiting for verification)
+
+QA 1.6 reviewed stages 06.3 to 06.5 and gave a NO-GO decision for v0.1.0-alpha.2. The fixes are on `develop`. Alpha.2 is not published.
+
+- [x] Fix B-18 to B-23 and the unreliable B-12 test
+- [ ] Independent verification of the fixes in QA 1.7
 
 ## 07: Software architecture
 
@@ -105,12 +125,17 @@ Technology choices will be final only after the existing code and a Windows pack
 
 ## Known issues
 
-### Open improvements, to be evaluated before v0.1.0-alpha.2
+### Fixed on `develop`, waiting for independent verification
 
-QA 1.5 found these two issues. Neither blocked the completion of stage 06.1.
+B-18 and B-19 are also in v0.1.0-alpha.1. B-20 to B-22 were found in the unpublished browser extension prototype.
 
-- [ ] **B-18 (medium):** In Studio, a notification can cover the export button and block a second mouse click in some window sizes. The notification stays while the pointer is over it. The first export works. Closing the notification, or using Tab and Enter, also works.
-- [ ] **B-19 (low):** For a source with a fractional length, the Studio playback counter can briefly show more than the total. A 0.75 second source shows `00:01 / 00:00.75` while playing. The source and export lengths are correct.
+- [ ] **B-18:** In Studio, a notification could cover the export button and block a second mouse click in some window sizes.
+- [ ] **B-19:** For a source with a fractional length, the Studio playback counter could briefly show more than the total.
+- [ ] **B-20:** Without a desktop connection, a newer download request replaced the one that was waiting.
+- [ ] **B-21:** Closing a message or menu cancelled the waiting request.
+- [ ] **B-22:** A message could move the main buttons of the extension window.
+
+B-23 and the B-12 failure in QA 1.6 were timing problems in the tests, not in the prototype.
 
 ### Fixed on `develop`, present in v0.1.0-alpha.1
 

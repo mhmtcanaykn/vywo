@@ -38,6 +38,12 @@ const settle = (page, name = '') =>
   }, name);
 exports.settle = settle;
 
+// After a new window size, styles follow at once, but resize and media query
+// events only arrive with the next frame. A busy computer can take hundreds of
+// milliseconds for that, so a test waits for the frame and not for a fixed time.
+exports.painted = (page) =>
+  page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+
 exports.run = (suite, cases, { limit = 4 } = {}) =>
   describe(suite, { concurrency: limit }, () => {
     let browser;

@@ -1,6 +1,6 @@
 # Testing
 
-The tests check the `VYWO/06_UI_Design/Desktop_App.html` prototype. Paths are resolved from the `tests` folder, so the commands also work from the project root.
+The tests check two prototypes in `VYWO/06_UI_Design`: `Desktop_App.html` (278 tests) and `Browser_Extension.html` (221 tests). Paths are resolved from the `tests` folder, so the commands also work from the project root.
 
 ## Requirements
 
@@ -23,9 +23,11 @@ In the `tests` folder:
 
 | Command | Scope |
 | --- | --- |
-| `npm test` | Everything, 270 tests, about 4 minutes. Each browser runs the same tests. |
+| `npm test` | Everything, 499 tests, about 6 minutes. Each browser runs the same tests. |
 | `npm run test:engine` | Queue engine, 14 tests. Needs no packages or browser. |
-| `npm run test:regression` | Engine and B-01 to B-15, 80 tests |
+| `npm run test:regression` | Engine, B-01 to B-15, B-18, B-19 and B-23, 88 tests |
+| `npm run test:extension` | Browser extension prototype, 221 tests, about 2 minutes |
+| `node --test extension-model.test.js` | Extension rules, 35 tests. Needs no packages or browser. |
 | `node --test e2e.test.js` | A single file |
 | `npm run perf` | Idle cost and bulk-add time |
 
@@ -33,12 +35,23 @@ To run everything from the project root: `node --test --test-concurrency=1`
 
 `--test-concurrency=1` runs the files one after another. It is recommended because time-sensitive tests can fail on a busy computer.
 
+## Browser extension tests
+
+| File | Scope |
+| --- | --- |
+| `extension-model.test.js` | 35 tests of the shared state without a browser: formats, duplicates, connection, waiting requests, preferences, timers |
+| `extension.test.js` | 40 user flows in both themes: popup, video button, queue, connection, waiting requests, stable buttons, settings, keyboard, state shared between views |
+| `extension-states.test.js` | 52 screens in both themes, including all 24 scenarios: axe rules, layout from 320 to 1280 px, covered buttons. Also 2 contrast tests. |
+
+Every browser test also fails on a console error or on any request that does not go to a local file.
+
 ## Settings
 
 | Environment variable | Purpose |
 | --- | --- |
 | `VYWO_BROWSER` | Full path of the browser to use |
 | `VYWO_HTML` | Another copy of `Desktop_App.html` to test, such as one from an extracted release package |
+| `VYWO_EXTENSION_HTML` | Another copy of `Browser_Extension.html` to test |
 
 PowerShell example:
 

@@ -1,5 +1,5 @@
 // Cases for the audited findings, in both themes.
-const { run, ready, settle, ALP } = require('./lib');
+const { run, ready, settle, painted, ALP } = require('./lib');
 
 const jobs = (t) => t.page.evaluate(() => window.vywo.engine.jobs.map(({ id, title, state, fmt, q, sec, size, count, error }) => ({ id, title, state, fmt, q, sec, size, count: count || 0, error: error || null })));
 const last = async (t) => (await jobs(t)).at(-1);
@@ -503,8 +503,12 @@ const cases = {
     const { a } = await p.read();
     const tool = (name) => page.locator('#st-tool label', { hasText: name }).click();
     await p.move('b', a + 1);
-    await page.click('#st-play');
-    await tool('Dönüştür');
+    // The clip lasts one second. On a busy computer two separate clicks can take
+    // longer, and then playback has ended before the tool changes.
+    await page.evaluate(() => {
+      document.querySelector('#st-play').click();
+      document.querySelector('[name=st-tool][value=convert]').click();
+    });
     await p.past(a + 1.5);
     t.ok((await p.read()).playing, 'dosyanın tamamı oynar');
     await tool('Kes');
@@ -678,6 +682,124 @@ const cases = {
       return { ...window.player(), text: document.querySelector('#st-time').textContent };
     });
     t.eq(shown, { at: a, a, b: a + 4, playing: true, timers: 1, text: '01:47 / 09:52' }, 'ilk an');
+  },
+  'B-18 bildirim hiçbir düğmeyi örtmez ve kaydırmaz': async (t) => {
+    const { page } = t;
+    await go(t, 'studio');
+    const button = page.locator('#editor [type=submit]');
+    const count = async () => (await jobs(t)).length;
+    for (const [width, height] of [[360, 640], [360, 800], [768, 672], [1024, 672], [1280, 672], [1920, 1080]]) {
+      await page.setViewportSize({ width, height });
+      await painted(page);
+      while (await page.locator('.toast .icon-btn').count()) await page.locator('.toast .icon-btn').first().click();
+      await page.fill('#st-name', width === 1024 ? 'Kesit' : 'Çok uzun bir dosya adı '.repeat(6));
+      await button.scrollIntoViewIfNeeded();
+      const [box, before] = [await button.boundingBox(), await count()];
+      // The pointer stays where it is: every click has to reach the same button.
+      for (let i = 1; i <= 4; i += 1) {
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        await painted(page);
+        t.eq([await count(), Math.round((await button.boundingBox()).y - box.y)], [before + i, 0], `${width}×${height}, ${i}. tıklama, kayma`);
+      }
+      await page.press('#st-name', 'Tab');
+      await page.keyboard.press('Enter');
+      t.eq(await count(), before + 5, `${width}×${height}, klavye`);
+      const covered = await page.evaluate(() => {
+        const out = [];
+        const area = document.querySelector('#main');
+        for (const el of [...area.querySelectorAll('button, select, #st-name'), ...document.querySelectorAll('.bar button, .status > *, .toast button')]) {
+          if (!el.checkVisibility() || el.closest('.page[hidden]')) continue;
+          el.scrollIntoView({ block: 'nearest' });
+          const r = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          if (!el.contains(hit)) out.push(el.id || el.getAttribute('aria-label') || el.textContent.trim());
+        }
+        return out;
+      });
+      t.eq(covered, [], `${width}×${height}, örtülen düğmeler`);
+      t.eq(await page.locator('.toast').count(), 3, 'en çok üç bildirim');
+    }
+  },
+  'B-18 bildirimler kapanınca sayfa eski yerine döner': async (t) => {
+    const { page } = t;
+    await go(t, 'studio');
+    await page.setViewportSize({ width: 1280, height: 672 });
+    await painted(page);
+    const place = () => page.evaluate(() => {
+      const main = document.querySelector('#main');
+      const r = main.getBoundingClientRect();
+      return [main.scrollTop, r.top, r.height];
+    });
+    const before = await place();
+    await page.click('#editor [type=submit]');
+    t.ok((await place())[2] < before[2], 'bildirime ayrı yer açılmalı');
+    await page.click('.toast .icon-btn');
+    t.eq(await place(), before, 'kapanınca');
+  },
+  'B-19 oynatma göstergesi kesirli toplamı aşmaz': async (t) => {
+    const { page } = t;
+    await page.evaluate(() => { window.vywo.settings.parallel = 9; });
+    for (const [length, total] of [[0.1, '00:00.1'], [0.5, '00:00.5'], [0.75, '00:00.75'], [1.25, '00:01.25'], [1.5, '00:01.5']]) {
+      await go(t, 'studio');
+      if (await page.isVisible('#studio-other')) await page.click('#studio-other');
+      await page.locator('#studio-recent .item', { hasNotText: '(kesit)' }).locator('[data-act=edit]').first().click();
+      await typeTime(page, '#st-a', '0');
+      await typeTime(page, '#st-b', String(length));
+      await page.click('#editor [type=submit]');
+      const { id, sec } = await last(t);
+      t.eq(sec, length, 'dışa aktarma süresi');
+      await t.speed(40);
+      await t.until((i) => window.vywo.engine.find(i).state === 'done', id);
+      await t.speed(1);
+      await go(t, 'indirmeler');
+      await page.click(`${card(id)} [data-act=edit]`);
+      await page.waitForSelector('#page-studio:not([hidden])');
+      // The whole file plays while converting, so the end is the total length.
+      await page.locator('#st-tool label', { hasText: 'Dönüştür' }).click();
+      const shown = await page.evaluate(() => new Promise((done) => {
+        const time = document.querySelector('#st-time');
+        const list = [time.textContent];
+        const play = document.querySelector('#st-play');
+        const seen = new MutationObserver(() => {
+          list.push(time.textContent);
+          if (play.getAttribute('aria-label') !== 'Oynat') return;
+          seen.disconnect();
+          done(list);
+        });
+        play.click();
+        seen.observe(time, { childList: true });
+      }));
+      const seconds = (text) => text.split(':').reduce((n, part) => n * 60 + Number(part), 0);
+      for (const text of shown) {
+        const [at, all] = text.split(' / ');
+        t.ok(all === total && seconds(at) <= length, `${length} sn: ${text}`);
+      }
+      t.eq(shown.at(-1), `${total} / ${total}`, 'sonda');
+      await page.locator('#st-tool label', { hasText: 'Kes' }).click();
+    }
+  },
+  'B-23 daralan pencerede menü ve tema düğmesi hiçbir karede çakışmaz': async (t) => {
+    const { page } = t;
+    // Looks at every frame the browser draws, not at a moment between two frames.
+    await page.evaluate(() => {
+      window.frames360 = { count: 0, bad: [] };
+      const look = () => {
+        const [a, b] = ['#nav-toggle', '#theme-toggle'].map((s) => document.querySelector(s).getBoundingClientRect());
+        const over = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const drawer = innerWidth < 1008 && document.querySelector('#app').dataset.nav === 'open';
+        window.frames360.count += 1;
+        if (over > 1 || drawer) window.frames360.bad.push([innerWidth, Math.round(over), drawer]);
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    for (const width of [1920, 1008, 1007, 641, 640, 360, 1280, 360]) {
+      await page.setViewportSize({ width, height: 900 });
+      await painted(page);
+    }
+    const { count, bad } = await page.evaluate(() => window.frames360);
+    t.ok(count >= 8, `kare sayısı ${count}`);
+    t.eq(bad, [], 'çakışma veya açık kalan menü');
   },
   'Boştaki motor işlem yapmaz, iş gelince uyanır': async (t) => {
     await empty(t);

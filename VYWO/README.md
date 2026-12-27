@@ -9,11 +9,11 @@ The logos, icons and brand artwork here are not covered by the MIT License. See 
 | `03_App_Icons` | App icons from 16 to 1024 px. `Windows.ico` contains seven sizes. |
 | `04_Browser_Extension` | Extension icons at 16, 32, 48 and 128 px |
 | `05_GitHub` | README banner, 1280 × 640 social preview and slogan animation |
-| `06_UI_Design` | `Desktop_App.html` is the current interactive prototype. `Download_Flow.html` is an earlier concept. The images are static mock-ups. |
+| `06_UI_Design` | `Desktop_App.html` is the current interactive prototype. `Browser_Extension.html` is the browser extension prototype. `Download_Flow.html` is an earlier concept. The images are static mock-ups. |
 | `07_Website` | Favicon, horizontal logo and 1200 × 630 Open Graph image |
 
 Text in the SVG files is converted to outlines, so no font installation is needed.
 
-Both prototypes load files from the other folders. Do not move them on their own. They run on sample data and do not download anything.
+All prototypes load files from the other folders. Do not move them on their own. They run on sample data and do not download anything.
 
 `BASLA.txt` contains the original Turkish notes for this package.

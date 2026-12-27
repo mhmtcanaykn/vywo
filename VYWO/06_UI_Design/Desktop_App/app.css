@@ -371,7 +371,8 @@ main {
   scrollbar-width: thin;
   scrollbar-color: var(--control) transparent;
 }
-.page { max-width: 1080px; margin: 0 auto; padding: 14px clamp(16px, 4cqi, 48px) 92px; } /* room for a message below the last row */
+.page { max-width: 1080px; margin: 0 auto; padding: 14px clamp(16px, 4cqi, 48px) 92px; }
+main > .page { min-height: calc(100% + var(--strip, 0px)); } /* always room to scroll by the message strip */
 .slim { max-width: 860px; }
 .head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 20px; min-height: 57px; margin-bottom: 14px; }
 .acts { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -655,7 +656,9 @@ main {
 
 /* Overlays -------------------------------------------------------------- */
 
-.toasts { position: fixed; z-index: 30; right: 16px; bottom: 48px; display: grid; justify-items: end; gap: 8px; max-width: calc(100vw - 32px); }
+/* app.js keeps a strip of the page free behind the messages. The open menu lies above them. */
+.toasts { position: fixed; z-index: 4; right: 16px; bottom: 42px; display: grid; justify-items: end; gap: 8px; max-width: calc(100vw - 32px); max-height: 45vh; overflow: auto; }
+.toasts[data-side='top'] { top: 52px; bottom: auto; }
 .toast { display: flex; align-items: center; gap: 6px; max-width: 480px; padding: 6px 6px 6px 16px; border-radius: 12px; background: var(--vywo-text); color: var(--vywo-bg); box-shadow: var(--shadow); animation: rise 0.16s ease-out; }
 .toast p { flex: 1; padding: 6px 6px 6px 0; overflow-wrap: anywhere; }
 .toast .btn, .toast .icon-btn { background: transparent; color: inherit; }

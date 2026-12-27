@@ -1,4 +1,4 @@
-const { run } = require('./lib');
+const { run, painted } = require('./lib');
 const states = require('./states');
 const WIDTHS = [1920, 1440, 1280, 1008, 1007, 800, 641, 640, 480, 360];
 const measure = () => {
@@ -51,8 +51,8 @@ for (const theme of ['dark', 'light']) run(`yerleşim, ${theme}`, states.map(([n
     if (setup) await setup(t.page);
     for (const width of WIDTHS) {
       await t.page.setViewportSize({ width, height: 900 });
-      await t.page.waitForTimeout(90);
-      if (name === 'menü açık' && width < 1008 && (await t.page.getAttribute('#app', 'data-nav')) === 'closed') { await t.page.click('#nav-toggle'); await t.page.waitForTimeout(60); }
+      await painted(t.page);
+      if (name === 'menü açık' && width < 1008 && (await t.page.getAttribute('#app', 'data-nav')) === 'closed') { await t.page.click('#nav-toggle'); await painted(t.page); }
       for (const issue of await t.page.evaluate(measure)) t.problems.push(`${width}: ${issue}`);
       if (name === 'menü açık' && width < 1008) await t.page.keyboard.press('Escape');
     }

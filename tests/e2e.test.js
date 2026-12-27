@@ -31,11 +31,21 @@ const acceptance = async (t) => {
   await page.waitForSelector('#page-indirmeler:not([hidden])');
   t.eq(await t.focus(), 't-indirmeler', 'kuyruğa geçince odak');
   t.eq((await jobs(t)).at(-1), ['Alpler’de bir sabah', 'waiting', 'mp4', 720], 'kuyruk kaydı');
-  await t.speed(40);
-  await t.until(() => window.vywo.engine.jobs.at(-1).state === 'downloading');
+  // At this speed the state is short. The page itself slows down when it is reached,
+  // because a busy computer can be too late to see it from outside.
+  await page.evaluate(() => {
+    const { engine } = window.vywo;
+    const job = engine.jobs.at(-1);
+    engine.on('change', () => {
+      if (window.slowed || job.state !== 'downloading') return;
+      window.slowed = true;
+      engine.speedup = 1;
+    });
+    engine.speedup = 40;
+  });
+  await t.until(() => window.slowed);
   const id = await page.evaluate(() => window.vywo.engine.jobs.at(-1).id);
   const card = `${group('running')} li[data-id="${id}"]`;
-  await t.speed(1);
   const read = () => page.evaluate((s) => { const li = document.querySelector(s); return { v: Number(li.querySelector('.track').getAttribute('aria-valuenow')), facts: li.querySelector('.facts').textContent, pct: li.querySelector('.pct').textContent }; }, card);
   await t.until((s) => / MB\/s/.test(document.querySelector(s)?.querySelector('.facts').textContent), card);
   const a = await read();
