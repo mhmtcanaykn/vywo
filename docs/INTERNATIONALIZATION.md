@@ -205,5 +205,5 @@ The test runners always set the language. The older suites check Turkish texts a
 - The two prototypes do not share the language.
 - Technical error output, for example from yt-dlp, is shown as it is. Only its explanation is translated.
 - Search in the library and history ignores case and accents in the same way for all languages.
-- The static mock-ups, `Download_Flow.html` and the images in `docs/images` are still Turkish.
+- The static mock-ups, `Download_Flow.html`, `docs/images/home-dark.png` and `docs/images/home-light.png` are still in Turkish. The Alpha.2 images in `docs/images/alpha-2` use English, and the language-switching demo shows both languages.
 - Texts have not been reviewed by a native English speaker or tested with a real screen reader.

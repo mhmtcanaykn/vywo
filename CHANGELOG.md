@@ -40,8 +40,9 @@ The following issues were found and fixed in the browser extension prototype bef
   - Duplicate check. The same unfinished download is never added twice.
   - Preview with 24 scenarios, light, dark and system themes, a side-by-side comparison and a component library.
 - Design document for the extension in `docs/BROWSER_EXTENSION_DESIGN.md`.
-- 391 tests for the extension prototype and 20 for the shared language files.
-- 38 regression tests for B-11 to B-15, B-18, B-19 and B-23 in both themes, and 149 tests of the desktop prototype in English and of the language setting. Another 55 cover the QA 1.8 findings, the sample data, the notifications, the side menu and the layout of the light theme in English. The desktop suite now has 482 tests.
+- Automated tests for the extension prototype and the shared language files. The suite now has 901 tests. The last full run, on 27 December 2026, passed all 893 tests that existed then, in both Chrome and Edge: 482 for the desktop prototype, 391 for the extension prototype and 20 for the shared language files.
+- 8 tests added after that run, for the keyboard focus at 150% (B-33) and the recording of missing translations (B-34). They passed in a targeted run of 390 tests in both Chrome and Edge on 28 December 2026. The full suite has not been run with them yet.
+- 38 regression tests for B-11 to B-15, B-18, B-19 and B-23 in both themes, and 149 tests of the desktop prototype in English and of the language setting. Another 55 cover the QA 1.8 findings, the sample data, the notifications, the side menu and the layout of the light theme in English.
 
 ### Changed
 

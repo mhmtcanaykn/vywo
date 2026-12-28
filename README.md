@@ -11,44 +11,194 @@
 
 # VYWO
 
-VYWO is a desktop media download manager in development. The goal is one app for adding links, managing a download queue and making simple media edits.
+VYWO is a desktop media download manager with a companion browser extension. The goal is one place to add links, manage a download queue, find downloaded files and make simple edits.
 
-> **Current status: design preview.** v0.1.0-alpha.1 is an interactive prototype that runs on sample data. It does not download real media yet.
+The project is at the design stage. This repository contains interactive prototypes of the desktop app and the extension, the brand package and the automated tests.
 
-| Dark | Light |
-| --- | --- |
-| ![Home screen in the dark theme](docs/images/home-dark.png) | ![Home screen in the light theme](docs/images/home-light.png) |
+## Current development status
 
-## Try the prototype
+> **VYWO is an interactive design prototype.** It runs on sample data. It does not download media, export files or contact the links you enter.
 
-1. Download the preview ZIP from [Releases](https://github.com/mhmtcanaykn/vywo/releases) and extract it, or clone this repository.
-2. Open `Desktop_App.html` in a current version of Chrome or Edge. It is in `06_UI_Design` in the ZIP and in `VYWO/06_UI_Design` in the repository.
+| Version | Status | Contents |
+| --- | --- | --- |
+| [v0.1.0-alpha.1](https://github.com/mhmtcanaykn/vywo/releases/tag/v0.1.0-alpha.1) | Published pre-release | Desktop prototype, in Turkish only |
+| v0.1.0-alpha.2 | In development on `develop`, **not released** | Desktop and browser extension prototypes, in English and Turkish |
 
-No installation or internet connection is needed. Keep the folders together, because the page loads its fonts, logos and styles from them. On `develop` the interface opens in English, and Turkish can be chosen under **Settings > Appearance**. The published v0.1.0-alpha.1 is in Turkish only, and so are the screenshots above.
+The images and recordings on this page show the development version. All titles, sizes, speeds and progress values are sample data. Some simulated steps are sped up in the recordings.
 
-## What the prototype shows
+<details>
+<summary>Known issues in the published v0.1.0-alpha.1</summary>
+<br>
 
-- Link preview with format, quality, clip range and subtitle options
-- A simulated queue with pause, resume, cancel, retry, undo and a speed limit
-- Bulk add and playlists
-- Library, History, Extensions and Settings screens
-- A Studio mock-up for cutting, converting and extracting audio
-- Dark and light themes, keyboard navigation and layouts from 360 to 1920 px
-- English and Turkish, with a system default option (on `develop`, not released yet)
-- A **Scenarios** (Senaryolar) menu that opens error and empty states
-
-## Known issues
-
-These issues are in the published v0.1.0-alpha.1. Fixes are on the `develop` branch and have been independently verified. They are not released yet.
+Both are fixed on `develop`. The fixes are not released yet.
 
 - **B-11: Incomplete clip times are accepted.** `1:` is read as `01:00` and `:30` as `00:30`, in both the download preview and Studio. Enter times as `mm:ss`.
 - **B-12: Studio playback can pass a changed end point.** If you move the end handle earlier during playback, the preview continues past it. Pause and play again to apply the new end. The export length is correct.
 
 Other limitations are listed in the [release notes](RELEASE_NOTES.md).
 
-## Tests
+</details>
 
-The current development suite has 893 tests: 482 for the desktop prototype, 391 for the browser extension prototype and 20 for the shared language files. All of them pass in Chrome and Edge. v0.1.0-alpha.1 was published with 240. You need Node.js 22 or later and an installed Chrome or Edge.
+## Hero demo
+
+Paste a link, check the preview, choose a quality and follow the simulated download.
+
+<p align="center">
+  <img src="docs/images/alpha-2/01-hero-demo.webp" alt="Recording of the VYWO home screen: a link is pasted, the preview opens, 1440p is chosen and a simulated download starts." width="100%">
+</p>
+
+## Key features
+
+All features below are part of the prototype and work with simulated data.
+
+- **Link preview:** thumbnail, title, formats, qualities and estimated sizes before anything is added
+- **Download options:** clip range, subtitles, bulk add and playlists
+- **Queue control:** pause, resume, cancel, retry, undo and a speed limit
+- **Library and history:** search, filters and a record of past activity
+- **Studio:** trim a clip, convert the format or extract the audio
+- **Browser extension:** media detection, download profiles and a queue shared with the desktop app
+- **Accessibility:** keyboard navigation and automated accessibility checks in both themes
+
+## Download Manager
+
+Each download shows its progress, speed and remaining time. Paused and failed downloads can be continued from where they stopped.
+
+<p align="center">
+  <img src="docs/images/alpha-2/04-download-manager.png" alt="Downloads screen in the dark theme with two active downloads and one failed download that can be retried." width="100%">
+</p>
+
+<details>
+<summary>Recording: pause, resume and complete a download</summary>
+<br>
+
+<p align="center">
+  <img src="docs/images/alpha-2/02-download-manager.webp" alt="Recording of the Downloads screen: a download is paused, resumed and moves to the completed list." width="100%">
+</p>
+
+The simulated transfer is sped up after it is resumed.
+
+</details>
+
+## Media Library
+
+Completed downloads are collected in one library. Files can be searched, filtered by video or audio, and opened in Studio.
+
+<p align="center">
+  <img src="docs/images/alpha-2/05-media-library.png" alt="Library screen in the light theme with six media files, a search field and filters for video and audio." width="100%">
+</p>
+
+<details>
+<summary>Recording: filter, search and open a file</summary>
+<br>
+
+<p align="center">
+  <img src="docs/images/alpha-2/03-media-library.webp" alt="Recording of the Library: the audio and video filters are used, a search finds one video, and it opens in Studio." width="100%">
+</p>
+
+The selected sample video opens in Studio.
+
+</details>
+
+## Studio
+
+Set the start and end of a clip with the handles, check it in the preview and export it. The original file stays unchanged by design.
+
+<p align="center">
+  <img src="docs/images/alpha-2/04-studio.webp" alt="Recording of Studio: the start and end handles of a clip are moved, the clip is previewed and a simulated export finishes with a notification." width="100%">
+</p>
+
+Playback and export are simulated and sped up in this recording. No file is created.
+
+## Browser Extension
+
+The extension finds the media on a page, offers profiles and qualities, and hands the download to the desktop queue.
+
+<p align="center">
+  <img src="docs/images/alpha-2/05-browser-extension.webp" alt="Recording of the extension window next to the simulated desktop queue: the page is scanned, 1440p is chosen and Quick Download adds the video to the queue." width="100%">
+</p>
+
+The extension is a web page prototype. It cannot be installed in a browser yet, and its connection to the desktop app is simulated. See the [browser extension design](docs/BROWSER_EXTENSION_DESIGN.md).
+
+## Video Overlay
+
+A small button on the video player opens a short download menu. It can be moved to any corner or hidden for a site.
+
+<p align="center">
+  <img src="docs/images/alpha-2/09-video-overlay.png" alt="Video player with the open VYWO menu: format and quality fields, Quick Download, Audio Only and Open in App." width="100%">
+</p>
+
+<details>
+<summary>Recording: download from the player</summary>
+<br>
+
+<p align="center">
+  <img src="docs/images/alpha-2/06-video-overlay.webp" alt="Recording of a video player: the VYWO button opens a menu, 1080p is chosen and the video is added to the queue." width="100%">
+</p>
+
+The video page and the queue are simulated.
+
+</details>
+
+## Themes and Languages
+
+Dark and light themes cover every screen and can follow the system setting. The interface is available in English and Turkish. Both settings apply at once, without a reload.
+
+<p align="center">
+  <img src="docs/images/alpha-2/12-themes.png" alt="Home screen split in the middle, with the dark theme on the left and the light theme on the right." width="100%">
+</p>
+
+<details>
+<summary>Recording: switch the theme</summary>
+<br>
+
+<p align="center">
+  <img src="docs/images/alpha-2/07-theme-switching.webp" alt="Recording of the home screen changing from the dark to the light theme and back." width="100%">
+</p>
+
+The screen keeps its content when the theme changes.
+
+</details>
+
+<details>
+<summary>Recording: switch the language</summary>
+<br>
+
+<p align="center">
+  <img src="docs/images/alpha-2/08-language-switching.webp" alt="Recording of the settings screen changing from English to Turkish and back." width="100%">
+</p>
+
+Numbers, sizes, dates and plurals follow the language. See [Internationalization](docs/INTERNATIONALIZATION.md).
+
+</details>
+
+## Try the prototype
+
+No installation or internet connection is needed to run the prototypes. Use a current version of Chrome or Edge.
+
+**Development version (English and Turkish)**
+
+```
+git clone --branch develop https://github.com/mhmtcanaykn/vywo.git
+```
+
+Open one of these files in the browser:
+
+- `VYWO/06_UI_Design/Desktop_App.html`
+- `VYWO/06_UI_Design/Browser_Extension.html`
+
+**Published version (Turkish only)**
+
+1. Download the preview ZIP from [Releases](https://github.com/mhmtcanaykn/vywo/releases).
+2. Extract the whole archive.
+3. Open `06_UI_Design/Desktop_App.html`.
+
+Keep the folders together, because the pages load their fonts, logos and styles from them. The **Scenarios** menu (**Senaryolar** in Turkish) of the desktop prototype opens error and empty states.
+
+## Testing
+
+The last verified full run passed all 893 tests, in both Chrome and Edge: 482 for the desktop prototype, 391 for the extension prototype and 20 for the shared language files. Tests added after that run are not included in this number. v0.1.0-alpha.1 was published with 240 tests.
+
+You need Node.js 22 or later and an installed copy of Chrome or Edge.
 
 ```
 cd tests
@@ -56,35 +206,50 @@ npm ci
 npm test
 ```
 
-See [TESTING.md](TESTING.md) for details.
+See the [testing guide](TESTING.md) for single test groups and settings.
 
-## Project structure
+## Roadmap
 
-```
-VYWO/                  Design package and prototype
-  01_Brand_Guidelines/ Brand guide, colours and design tokens
-  02_Logos/            Logos
-  03_App_Icons/        App icons
-  04_Browser_Extension/ Extension icons
-  05_GitHub/           Banner, social preview and animation
-  06_UI_Design/        Interactive prototypes and static mock-ups
-  07_Website/          Favicon and Open Graph image
-docs/images/           Screenshots
-tests/                 Automated tests
-```
+| Stage | Status |
+| --- | --- |
+| 01–05: Brand, logos, animation and desktop interface | Done |
+| 06: Browser extension design | In progress |
+| 07: Software architecture | Planned |
+| 08: Python engine integration | Planned |
+| 09: GitHub project setup | Planned |
 
-`06_UI_Design/Download_Flow.html` is an earlier, simpler concept kept for reference.
+Real downloads are planned for stage 08. The first stable release that downloads real media will be v1.0.0. See the [roadmap](ROADMAP.md) for details.
 
 ## Documentation
 
-- [Roadmap](ROADMAP.md)
 - [Changelog](CHANGELOG.md)
-- [Release notes](RELEASE_NOTES.md)
+- [Release notes](RELEASE_NOTES.md) for v0.1.0-alpha.1
 - [Testing guide](TESTING.md)
 - [Browser extension design](docs/BROWSER_EXTENSION_DESIGN.md)
 - [Internationalization](docs/INTERNATIONALIZATION.md)
 
-## License
+<details>
+<summary>Project structure</summary>
+<br>
+
+```
+VYWO/                   Design package and prototypes
+  01_Brand_Guidelines/  Brand guide, colours and design tokens
+  02_Logos/             Logos
+  03_App_Icons/         App icons
+  04_Browser_Extension/ Extension icons
+  05_GitHub/            Banner, badges, social preview and animation
+  06_UI_Design/         Interactive prototypes and static mock-ups
+  07_Website/           Favicon and Open Graph image
+docs/                   Design documents and images
+tests/                  Automated tests
+```
+
+`06_UI_Design/Download_Flow.html` is an earlier, simpler concept kept for reference.
+
+</details>
+
+## License and branding
 
 Source code, tests and technical documentation are available under the [MIT License](LICENSE).
 

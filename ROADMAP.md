@@ -1,10 +1,10 @@
 # VYWO roadmap
 
-**Videos You Want, Offline.** Last updated 27 December 2026.
+**Videos You Want, Offline.** Last updated 28 December 2026.
 
 VYWO brings link-based media downloads, a download queue and basic media editing together in one desktop app.
 
-**Next goal:** independent QA 1.9 of the QA 1.8 fixes and the interface polish, after their visual review by the project owner. QA 1.8 gave a CONDITIONAL GO for a commit to `develop`, a GO for interface improvements and a NO-GO for the preparation of v0.1.0-alpha.2. QA 1.7 gave a GO decision for the browser extension prototype and the QA 1.6 fixes. The design of stages 06.3 to 06.5 was approved by the project owner on 27 December 2026. Stage 06.1 was completed on 27 December 2026. v0.1.0-alpha.1 was published on 26 December 2026. Stage 05 was approved on 26 December 2026. The current design is a starting point and may change in later releases. The prototype runs on sample data. A real download engine will be connected in stage 08.
+**Next goal:** preparation of the v0.1.0-alpha.2 package. QA 1.10 and QA 1.11 gave a GO for this preparation only. The package has not been verified and v0.1.0-alpha.2 is not published. QA 1.11 also approved the README and the English Product Showcase. QA 1.8 gave a CONDITIONAL GO for a commit to `develop`, a GO for interface improvements and a NO-GO for the preparation of v0.1.0-alpha.2. QA 1.7 gave a GO decision for the browser extension prototype and the QA 1.6 fixes. The design of stages 06.3 to 06.5 was approved by the project owner on 27 December 2026. Stage 06.1 was completed on 27 December 2026. v0.1.0-alpha.1 was published on 26 December 2026. Stage 05 was approved on 26 December 2026. The current design is a starting point and may change in later releases. The prototype runs on sample data. A real download engine will be connected in stage 08.
 
 ## Stages
 
@@ -15,7 +15,7 @@ VYWO brings link-based media downloads, a download queue and basic media editing
 | 03 | GIF animation | Done |
 | 04 | Download flow prototype | Done |
 | 05 | Detailed desktop interface and user experience | Done |
-| 06 | Browser extension design | 06.1 to 06.5 done, 06.6 waiting for independent QA 1.9 |
+| 06 | Browser extension design | 06.1 to 06.5 done, 06.6 reviewed up to QA 1.11, alpha.2 package not verified |
 | 07 | Software architecture | Planned |
 | 08 | Python engine integration | Planned |
 | 09 | GitHub project setup | Planned |
@@ -106,13 +106,29 @@ QA 1.6 reviewed stages 06.3 to 06.5 and gave a NO-GO decision for v0.1.0-alpha.2
 - [ ] Review by the project owner
 - [x] Independent verification in QA 1.8: CONDITIONAL GO for a commit, NO-GO for the preparation of alpha.2
 
-#### QA 1.8 fixes and interface polish (waiting for independent QA 1.9)
+#### QA 1.8 fixes and interface polish (verified in QA 1.9 and QA 1.10)
 
 - [x] Fix B-28 to B-32
 - [x] Sample media and folders in both languages
 - [x] Notifications in the colours of the theme, a keyboard focus in the side menu that differs from the current page
 - [ ] Visual review by the project owner
-- [ ] Independent verification in QA 1.9
+- [x] Independent verification in QA 1.9: GO for a commit and for the README and Product Showcase, CONDITIONAL GO for the preparation of alpha.2. B-29 was only partly fixed, and B-33 and B-34 were new.
+- [x] Fix B-33, the condition of QA 1.9, and B-34
+- [x] Independent verification in QA 1.10: GO for a commit, the Product Showcase and the preparation of alpha.2. Targeted tests: Chrome 390/390, Edge 390/390.
+
+#### README and English Product Showcase (approved in QA 1.11)
+
+- [x] English Product Showcase with still images and recordings of both prototypes
+- [x] README with the alpha.2 images, separate from the published v0.1.0-alpha.1
+- [x] Independent review in QA 1.11: GO for the README and the Product Showcase, CONDITIONAL GO for a commit because of B-35, GO for the preparation of alpha.2
+- [x] Correct the documentation issues B-35 to B-37
+- [ ] Independent verification of these corrections
+
+#### v0.1.0-alpha.2 package (not verified, not published)
+
+- [ ] Full test run with all 901 tests. The last full run passed 893/893 in Chrome and Edge, before 8 tests were added.
+- [ ] Create the package and check both prototypes offline in an extracted copy
+- [ ] Release approval
 
 
 ## 07: Software architecture
@@ -143,15 +159,24 @@ Technology choices will be final only after the existing code and a Windows pack
 
 ## Known issues
 
-### Fixed on `develop`, waiting for QA 1.9
+### Corrected documentation, waiting for verification
 
-All were found in unpublished work. B-31 was a gap in the tests: a missing translation could go unnoticed if the page was reloaded afterwards.
+Found in QA 1.11. None of them affects the prototypes.
 
-- [ ] **B-25:** Changing the theme moved the keyboard focus out of the extension and closed an open extension window. QA 1.8 confirmed the fix for these cases and reported the remaining one as B-28.
-- [ ] **B-28:** The keyboard focus left the header of the bulk profile when it was opened or when the theme or language changed.
-- [ ] **B-29:** In a narrow preview at 150%, controls of the extension window were cut off and could not be reached.
-- [ ] **B-30:** After a language change, the text for screen readers stayed in the old language.
-- [ ] **B-32:** Four English texts were hard to read.
+- [ ] **B-35:** The internationalization guide called all images in `docs/images` Turkish, although the alpha.2 images are in English.
+- [ ] **B-36:** The testing guide and the changelog did not separate the current number of tests from the last full run.
+- [ ] **B-37:** This roadmap was still waiting for QA 1.9.
+
+### Fixed on `develop`, verified in QA 1.9 and QA 1.10
+
+All were found in unpublished work. QA 1.9 verified B-25, B-28 and B-30 to B-32. QA 1.10 verified B-29, B-33 and B-34. B-31 and B-34 were gaps in the tests: a missing translation could go unnoticed if the page was reloaded afterwards, and the first test for this did not check the immediate recording on its own.
+
+- [x] **B-25:** Changing the theme moved the keyboard focus out of the extension and closed an open extension window. QA 1.8 confirmed the fix for these cases and reported the remaining one as B-28.
+- [x] **B-28:** The keyboard focus left the header of the bulk profile when it was opened or when the theme or language changed.
+- [x] **B-29:** In a narrow preview at 150%, controls of the extension window were cut off and could not be reached.
+- [x] **B-30:** After a language change, the text for screen readers stayed in the old language.
+- [x] **B-32:** Four English texts were hard to read.
+- [x] **B-33:** In a narrow preview at 150%, the label of the control with the keyboard focus could stay out of view. This was the remaining part of B-29.
 
 ### Fixed on `develop`, verified in QA 1.8
 

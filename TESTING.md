@@ -1,6 +1,6 @@
 # Testing
 
-The tests check two prototypes in `VYWO/06_UI_Design`: `Desktop_App.html` (482 tests) and `Browser_Extension.html` (391 tests). Another 20 tests check the language files both share. Paths are resolved from the `tests` folder, so the commands also work from the project root.
+The tests check two prototypes in `VYWO/06_UI_Design`: `Desktop_App.html` and `Browser_Extension.html`, and the language files both share. There are 901 tests. The last full run was made with 893 of them, before the newest 8 were added. Paths are resolved from the `tests` folder, so the commands also work from the project root.
 
 ## Requirements
 
@@ -23,11 +23,11 @@ In the `tests` folder:
 
 | Command | Scope |
 | --- | --- |
-| `npm test` | Everything, 893 tests, about 12 minutes. Each browser runs the same tests. |
+| `npm test` | Everything, 901 tests, about 12 minutes. Each browser runs the same tests. |
 | `npm run test:engine` | Queue engine, 14 tests. Needs no packages or browser. |
 | `npm run test:regression` | Engine, B-01 to B-15, B-18, B-19 and B-23, 88 tests |
 | `npm run test:extension` | Browser extension prototype without the two files below that test both prototypes, 371 tests |
-| `npm run test:language` | Language files, language setting, focus, long messages, sample data and QA 1.8 findings, 138 tests |
+| `npm run test:language` | Language files, language setting, focus, long messages, sample data and the findings of QA 1.8 and QA 1.9, 146 tests |
 | `node --test extension-model.test.js` | Extension rules, 35 tests. Needs no packages or browser. |
 | `node --test e2e.test.js` | A single file |
 | `npm run perf` | Idle cost and bulk-add time |
@@ -46,6 +46,21 @@ To run everything from the project root: `node --test --test-concurrency=1`
 | Chrome | 893 | 893 | 0 | 0 | 0 |
 | Edge | 893 | 893 | 0 | 0 | 0 |
 
+The 893 tests were 482 for the desktop prototype, 391 for the browser extension prototype and 20 for the shared language files.
+
+The full suite has not been run since `qa18.test.js` got 8 more tests: 6 for the keyboard focus at 150% (B-33) and 2 for the recording of missing translations (B-34). There is no full result for all 901 tests yet.
+
+## Last targeted run
+
+28 December 2026, QA 1.10, after the fixes for B-33 and B-34. It covers `qa18.test.js`, `extension.test.js`, `extension-language.test.js`, `extension-states.test.js` and `i18n.test.js`, including the 8 new tests.
+
+| Browser | Tests | Passed | Failed | Cancelled | Skipped |
+| --- | --- | --- | --- | --- | --- |
+| Chrome | 390 | 390 | 0 | 0 | 0 |
+| Edge | 390 | 390 | 0 | 0 | 0 |
+
+Most of these tests are also part of the full run, so the two results must not be added together.
+
 ## Languages
 
 English is the default language, but the test runners always set one, so no result depends on the default. The older suites check Turkish texts and run in Turkish. A test chooses another language with `lang: 'en'`, or `lang: null` for a first start without saved settings.
@@ -56,7 +71,7 @@ English is the default language, but the test runners always set one, so no resu
 | `language.test.js` | 35 tests of the desktop prototype: first start, storage, system language, kept state, focus |
 | `extension-language.test.js` | 46 tests of the extension prototype: the same, B-25 and B-26 |
 | `samples.test.js` | 11 tests of both prototypes: sample titles and folders in both languages, user input, media keys, duplicates and queue order after a language change |
-| `qa18.test.js` | 28 tests of both prototypes: B-28 to B-32, notifications, side menu |
+| `qa18.test.js` | 36 tests of both prototypes: B-28 to B-34, notifications, side menu |
 
 `layout.test.js`, `axe.test.js` and `extension-states.test.js` open every screen in both languages. In English they also search for Turkish leftovers. Every browser test fails if a translation is missing. Missing texts are recorded outside the page at the moment they are asked for, so a reload does not hide them, and a list that cannot be read counts as a failure.
 
