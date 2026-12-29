@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="RELEASE_NOTES.md"><img src="VYWO/05_GitHub/Version.svg" alt="Version: v0.1.0-alpha.1"></a>
+  <a href="RELEASE_NOTES.md"><img src="VYWO/05_GitHub/Version.svg" alt="Version: v0.1.0-alpha.2"></a>
   <a href="ROADMAP.md"><img src="VYWO/05_GitHub/Status.svg" alt="Status: Prototype"></a>
   <a href="TESTING.md"><img src="VYWO/05_GitHub/Tests.svg" alt="Tests: 901 passed"></a>
   <a href="LICENSE"><img src="VYWO/05_GitHub/License.svg" alt="License: MIT"></a>
@@ -22,20 +22,20 @@ The project is at the design stage. This repository contains interactive prototy
 | Version | Status | Contents |
 | --- | --- | --- |
 | [v0.1.0-alpha.1](https://github.com/mhmtcanaykn/vywo/releases/tag/v0.1.0-alpha.1) | Published pre-release | Desktop prototype, in Turkish only |
-| v0.1.0-alpha.2 | In development on `develop`, **not released** | Desktop and browser extension prototypes, in English and Turkish |
+| v0.1.0-alpha.2 | Interactive preview · [Release status and downloads](https://github.com/mhmtcanaykn/vywo/releases) | Desktop and browser extension prototypes, in English and Turkish |
 
-The images and recordings on this page show the development version. All titles, sizes, speeds and progress values are sample data. Some simulated steps are sped up in the recordings.
+The images and recordings on this page show v0.1.0-alpha.2. All titles, sizes, speeds and progress values are sample data. Some simulated steps are sped up in the recordings.
 
 <details>
-<summary>Known issues in the published v0.1.0-alpha.1</summary>
+<summary>Known issues in v0.1.0-alpha.1</summary>
 <br>
 
-Both are fixed on `develop`. The fixes are not released yet.
+Both are fixed in v0.1.0-alpha.2.
 
 - **B-11: Incomplete clip times are accepted.** `1:` is read as `01:00` and `:30` as `00:30`, in both the download preview and Studio. Enter times as `mm:ss`.
 - **B-12: Studio playback can pass a changed end point.** If you move the end handle earlier during playback, the preview continues past it. Pause and play again to apply the new end. The export length is correct.
 
-Other limitations are listed in the [release notes](RELEASE_NOTES.md).
+Other limitations are listed in the [release notes](RELEASE_NOTES.md#vywo-v010-alpha1--desktop-experience-preview).
 
 </details>
 
@@ -175,7 +175,15 @@ Numbers, sizes, dates and plurals follow the language. See [Internationalization
 
 No installation or internet connection is needed to run the prototypes. Use a current version of Chrome or Edge.
 
-**Development version (English and Turkish)**
+**v0.1.0-alpha.2 (English and Turkish)**
+
+Check [GitHub Releases](https://github.com/mhmtcanaykn/vywo/releases) for package availability.
+
+1. Download `VYWO-v0.1.0-alpha.2-preview.zip`.
+2. Extract the whole archive. Do not open the pages from inside the ZIP.
+3. Open `06_UI_Design/Desktop_App.html` or `06_UI_Design/Browser_Extension.html`.
+
+**Development branch (latest changes)**
 
 ```
 git clone --branch develop https://github.com/mhmtcanaykn/vywo.git
@@ -186,9 +194,9 @@ Open one of these files in the browser:
 - `VYWO/06_UI_Design/Desktop_App.html`
 - `VYWO/06_UI_Design/Browser_Extension.html`
 
-**Published version (Turkish only)**
+**v0.1.0-alpha.1 (Turkish only)**
 
-1. Download the preview ZIP from [Releases](https://github.com/mhmtcanaykn/vywo/releases).
+1. Download `VYWO-v0.1.0-alpha.1-preview.zip` from the [v0.1.0-alpha.1 release](https://github.com/mhmtcanaykn/vywo/releases/tag/v0.1.0-alpha.1).
 2. Extract the whole archive.
 3. Open `06_UI_Design/Desktop_App.html`.
 
@@ -223,7 +231,7 @@ Real downloads are planned for stage 08. The first stable release that downloads
 ## Documentation
 
 - [Changelog](CHANGELOG.md)
-- [Release notes](RELEASE_NOTES.md) for v0.1.0-alpha.1
+- [Release notes](RELEASE_NOTES.md) for v0.1.0-alpha.2 and v0.1.0-alpha.1
 - [Testing guide](TESTING.md)
 - [Browser extension design](docs/BROWSER_EXTENSION_DESIGN.md)
 - [Internationalization](docs/INTERNATIONALIZATION.md)

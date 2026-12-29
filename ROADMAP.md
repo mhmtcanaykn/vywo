@@ -4,7 +4,7 @@
 
 VYWO brings link-based media downloads, a download queue and basic media editing together in one desktop app.
 
-**Next goal:** preparation of the v0.1.0-alpha.2 package. The preparation is approved: QA 1.10 and QA 1.11 gave a GO for it, QA 1.13 verified the documentation corrections, and QA 1.14 passed all 901 tests in both Chrome and Edge and gave a GO for packaging. The package itself has not been verified, release approval is still pending, and v0.1.0-alpha.2 is not published. QA 1.11 also approved the README and the English Product Showcase. QA 1.8 gave a CONDITIONAL GO for a commit to `develop`, a GO for interface improvements and a NO-GO for the preparation of v0.1.0-alpha.2. QA 1.7 gave a GO decision for the browser extension prototype and the QA 1.6 fixes. The design of stages 06.3 to 06.5 was approved by the project owner on 27 December 2026. Stage 06.1 was completed on 27 December 2026. v0.1.0-alpha.1 was published on 26 December 2026. Stage 05 was approved on 26 December 2026. The current design is a starting point and may change in later releases. The prototype runs on sample data. A real download engine will be connected in stage 08.
+**Current preview:** The v0.1.0-alpha.2 preview package matches the archive verified in QA 1.15. See [GitHub Releases](https://github.com/mhmtcanaykn/vywo/releases) for publication status. QA 1.14 passed all 901 tests in both Chrome and Edge on the source code, and QA 1.15 checked the package offline and gave a GO for the preparation of the final package. QA 1.11 also approved the README and the English Product Showcase. QA 1.8 gave a CONDITIONAL GO for a commit to `develop`, a GO for interface improvements and a NO-GO for the preparation of v0.1.0-alpha.2. QA 1.7 gave a GO decision for the browser extension prototype and the QA 1.6 fixes. The design of stages 06.3 to 06.5 was approved by the project owner on 27 December 2026. Stage 06.1 was completed on 27 December 2026. v0.1.0-alpha.1 was published on 26 December 2026. Stage 05 was approved on 26 December 2026. The current design is a starting point and may change in later releases. The prototype runs on sample data. A real download engine will be connected in stage 08.
 
 ## Stages
 
@@ -15,7 +15,7 @@ VYWO brings link-based media downloads, a download queue and basic media editing
 | 03 | GIF animation | Done |
 | 04 | Download flow prototype | Done |
 | 05 | Detailed desktop interface and user experience | Done |
-| 06 | Browser extension design | 06.1 to 06.5 done, 06.6 reviewed up to QA 1.14, alpha.2 package not verified |
+| 06 | Browser extension design | 06.1 to 06.5 done, 06.6 reviewed up to QA 1.15 |
 | 07 | Software architecture | Planned |
 | 08 | Python engine integration | Planned |
 | 09 | GitHub project setup | Planned |
@@ -65,7 +65,7 @@ The prototype is `VYWO/06_UI_Design/Desktop_App.html`.
 
 ### 06.1: Preparation (completed 27 December 2026)
 
-Fixes for B-11 to B-17 passed independent verification in QA 1.5 with a GO decision. They are on `develop` and are not published yet. The decision covers stage 06.1 and the move to 06.2. It does not approve an alpha.2 release.
+Fixes for B-11 to B-17 passed independent verification in QA 1.5 with a GO decision. The decision covered stage 06.1 and the move to 06.2. It did not approve an alpha.2 release. At the time of that review, Alpha.2 had not been published.
 
 - [x] Fix B-11 to B-17
 - [x] Independent review and approval of the fixes
@@ -92,7 +92,7 @@ Fixes for B-11 to B-17 passed independent verification in QA 1.5 with a GO decis
 
 ### 06.6: Independent QA
 
-QA 1.6 reviewed stages 06.3 to 06.5 and gave a NO-GO decision for v0.1.0-alpha.2. QA 1.7 verified the fixes and gave a GO decision. Alpha.2 is not published.
+QA 1.6 reviewed stages 06.3 to 06.5 and gave a NO-GO decision for v0.1.0-alpha.2. QA 1.7 verified the fixes and gave a GO decision. At the time of that review, Alpha.2 had not been published.
 
 - [x] Fix B-18 to B-23 and the unreliable B-12 test
 - [x] Independent verification of the fixes in QA 1.7: GO
@@ -124,12 +124,14 @@ QA 1.6 reviewed stages 06.3 to 06.5 and gave a NO-GO decision for v0.1.0-alpha.2
 - [x] Correct the documentation issues B-35 to B-37
 - [x] Independent verification of these corrections in QA 1.13: GO for a commit and for the preparation of alpha.2
 
-#### v0.1.0-alpha.2 package (preparation approved, package not verified, not published)
+#### v0.1.0-alpha.2 package (verified in QA 1.15)
+
+The v0.1.0-alpha.2 preview package matches the archive verified in QA 1.15. See [GitHub Releases](https://github.com/mhmtcanaykn/vywo/releases) for publication status.
 
 - [x] Full test run with all 901 tests in QA 1.14: Chrome 901/901, Edge 901/901, with no failed, cancelled or skipped tests
 - [x] Approval of the package preparation in QA 1.14: GO
-- [ ] Create the package and check both prototypes offline in an extracted copy
-- [ ] Release approval
+- [x] Create the package and check both prototypes offline in an extracted copy. QA 1.15 checked it in Chrome and Edge: GO for package integrity, offline use, presentation and the preparation of the final package.
+- [x] Prepare the final package. It is a byte-identical copy of the package checked in QA 1.15.
 
 
 ## 07: Software architecture

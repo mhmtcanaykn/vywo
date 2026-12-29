@@ -2,9 +2,9 @@
 
 All notable changes to VYWO are documented here.
 
-## [Unreleased]
+## [v0.1.0-alpha.2]
 
-Changes on the `develop` branch after v0.1.0-alpha.1. They are not part of a published version yet.
+Changes since v0.1.0-alpha.1: a browser extension prototype, English and Turkish, and fixes for clip times, Studio and notifications. Both prototypes run on sample data and do not download anything.
 
 ### Fixed
 
