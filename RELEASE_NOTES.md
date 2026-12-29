@@ -49,7 +49,7 @@ See the [testing guide](TESTING.md) for details.
 
 ### Download and getting started
 
-1. Download `VYWO-v0.1.0-alpha.2-preview.zip` from [Releases](https://github.com/mhmtcanaykn/vywo/releases). It is available there once this version is published.
+1. Download `VYWO-v0.1.0-alpha.2-preview.zip` from the [v0.1.0-alpha.2 release](https://github.com/mhmtcanaykn/vywo/releases/tag/v0.1.0-alpha.2).
 2. Extract the whole archive. Do not open the pages from inside the ZIP.
 3. Open one of these files in a current version of Chrome or Edge:
    - `06_UI_Design/Desktop_App.html`

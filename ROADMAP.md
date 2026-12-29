@@ -4,7 +4,7 @@
 
 VYWO brings link-based media downloads, a download queue and basic media editing together in one desktop app.
 
-**Current preview:** The v0.1.0-alpha.2 preview package matches the archive verified in QA 1.15. See [GitHub Releases](https://github.com/mhmtcanaykn/vywo/releases) for publication status. QA 1.14 passed all 901 tests in both Chrome and Edge on the source code, and QA 1.15 checked the package offline and gave a GO for the preparation of the final package. QA 1.11 also approved the README and the English Product Showcase. QA 1.8 gave a CONDITIONAL GO for a commit to `develop`, a GO for interface improvements and a NO-GO for the preparation of v0.1.0-alpha.2. QA 1.7 gave a GO decision for the browser extension prototype and the QA 1.6 fixes. The design of stages 06.3 to 06.5 was approved by the project owner on 27 December 2026. Stage 06.1 was completed on 27 December 2026. v0.1.0-alpha.1 was published on 26 December 2026. Stage 05 was approved on 26 December 2026. The current design is a starting point and may change in later releases. The prototype runs on sample data. A real download engine will be connected in stage 08.
+**Current preview:** [v0.1.0-alpha.2](https://github.com/mhmtcanaykn/vywo/releases/tag/v0.1.0-alpha.2) was published as a pre-release on 30 December 2026. Its package matches the archive verified in QA 1.15. QA 1.14 passed all 901 tests in both Chrome and Edge on the source code, and QA 1.15 checked the package offline and gave a GO for the preparation of the final package. QA 1.11 also approved the README and the English Product Showcase. QA 1.8 gave a CONDITIONAL GO for a commit to `develop`, a GO for interface improvements and a NO-GO for the preparation of v0.1.0-alpha.2. QA 1.7 gave a GO decision for the browser extension prototype and the QA 1.6 fixes. The design of stages 06.3 to 06.5 was approved by the project owner on 27 December 2026. Stage 06.1 was completed on 27 December 2026. v0.1.0-alpha.1 was published on 26 December 2026. Stage 05 was approved on 26 December 2026. The current design is a starting point and may change in later releases. The prototype runs on sample data. A real download engine will be connected in stage 08.
 
 ## Stages
 
@@ -31,6 +31,14 @@ First public version. Interactive prototype from stage 05 with sample data and n
 - [x] `VYWO-v0.1.0-alpha.1-preview.zip`, checked in a separate folder
 - [x] Create the public `vywo` repository
 - [x] Publish as a GitHub pre-release
+
+### v0.1.0-alpha.2: Desktop and Browser Extension Preview (published 30 December 2026)
+
+Status: [Published Pre-release](https://github.com/mhmtcanaykn/vywo/releases/tag/v0.1.0-alpha.2). Interactive prototypes of the desktop app and the browser extension in English and Turkish, with sample data and no real downloads.
+
+- [x] `VYWO-v0.1.0-alpha.2-preview.zip`, checked offline in a separate folder
+- [x] Publish as a GitHub pre-release
+- [x] Download the ZIP from GitHub again and verify its SHA-256 value
 
 ### v1.0.0: First stable release
 
@@ -124,14 +132,16 @@ QA 1.6 reviewed stages 06.3 to 06.5 and gave a NO-GO decision for v0.1.0-alpha.2
 - [x] Correct the documentation issues B-35 to B-37
 - [x] Independent verification of these corrections in QA 1.13: GO for a commit and for the preparation of alpha.2
 
-#### v0.1.0-alpha.2 package (verified in QA 1.15)
+#### v0.1.0-alpha.2 package (verified in QA 1.15, published 30 December 2026)
 
-The v0.1.0-alpha.2 preview package matches the archive verified in QA 1.15. See [GitHub Releases](https://github.com/mhmtcanaykn/vywo/releases) for publication status.
+The published v0.1.0-alpha.2 package matches the archive verified in QA 1.15.
 
 - [x] Full test run with all 901 tests in QA 1.14: Chrome 901/901, Edge 901/901, with no failed, cancelled or skipped tests
 - [x] Approval of the package preparation in QA 1.14: GO
 - [x] Create the package and check both prototypes offline in an extracted copy. QA 1.15 checked it in Chrome and Edge: GO for package integrity, offline use, presentation and the preparation of the final package.
 - [x] Prepare the final package. It is a byte-identical copy of the package checked in QA 1.15.
+- [x] Publish the package as a GitHub pre-release on 30 December 2026.
+- [x] Verify the ZIP downloaded from GitHub. Its SHA-256 value matches: `2c4c690f944abb9edeb76a1c73085264db370a35c2f69bed517b549c8a1eadb4`.
 
 
 ## 07: Software architecture
@@ -189,7 +199,7 @@ B-27 was a wrong profile name in a test.
 
 ### Fixed on `develop`, verified in QA 1.7
 
-B-18 and B-19 are also in v0.1.0-alpha.1. B-20 to B-22 were found in the unpublished browser extension prototype.
+B-18 and B-19 are also in v0.1.0-alpha.1. B-20 to B-22 were found in the browser extension prototype before its first release.
 
 - [x] **B-18:** In Studio, a notification could cover the export button and block a second mouse click in some window sizes.
 - [x] **B-19:** For a source with a fractional length, the Studio playback counter could briefly show more than the total.
@@ -201,7 +211,7 @@ B-23 and the B-12 failure in QA 1.6 were timing problems in the tests, not in th
 
 ### Fixed on `develop`, present in v0.1.0-alpha.1
 
-These fixes were independently verified in QA 1.5 and will be part of a later release.
+These fixes were independently verified in QA 1.5 and are part of v0.1.0-alpha.2.
 
 - [x] **B-11:** Incomplete clip times are accepted. `1:` is read as `01:00` and `:30` as `00:30`, in both the download preview and Studio.
 - [x] **B-12:** If the end handle is moved earlier during Studio playback, the preview does not stop at the new end. Only the preview is affected, the export length is correct.

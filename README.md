@@ -22,7 +22,7 @@ The project is at the design stage. This repository contains interactive prototy
 | Version | Status | Contents |
 | --- | --- | --- |
 | [v0.1.0-alpha.1](https://github.com/mhmtcanaykn/vywo/releases/tag/v0.1.0-alpha.1) | Published pre-release | Desktop prototype, in Turkish only |
-| v0.1.0-alpha.2 | Interactive preview · [Release status and downloads](https://github.com/mhmtcanaykn/vywo/releases) | Desktop and browser extension prototypes, in English and Turkish |
+| [v0.1.0-alpha.2](https://github.com/mhmtcanaykn/vywo/releases/tag/v0.1.0-alpha.2) | Published pre-release | Desktop and browser extension prototypes, in English and Turkish |
 
 The images and recordings on this page show v0.1.0-alpha.2. All titles, sizes, speeds and progress values are sample data. Some simulated steps are sped up in the recordings.
 
@@ -177,9 +177,7 @@ No installation or internet connection is needed to run the prototypes. Use a cu
 
 **v0.1.0-alpha.2 (English and Turkish)**
 
-Check [GitHub Releases](https://github.com/mhmtcanaykn/vywo/releases) for package availability.
-
-1. Download `VYWO-v0.1.0-alpha.2-preview.zip`.
+1. Download `VYWO-v0.1.0-alpha.2-preview.zip` from the [v0.1.0-alpha.2 release](https://github.com/mhmtcanaykn/vywo/releases/tag/v0.1.0-alpha.2).
 2. Extract the whole archive. Do not open the pages from inside the ZIP.
 3. Open `06_UI_Design/Desktop_App.html` or `06_UI_Design/Browser_Extension.html`.
 

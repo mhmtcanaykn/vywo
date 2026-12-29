@@ -2,7 +2,7 @@
 
 All notable changes to VYWO are documented here.
 
-## [v0.1.0-alpha.2]
+## [v0.1.0-alpha.2] - 2026-12-30
 
 Changes since v0.1.0-alpha.1: a browser extension prototype, English and Turkish, and fixes for clip times, Studio and notifications. Both prototypes run on sample data and do not download anything.
 
