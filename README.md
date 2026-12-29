@@ -5,7 +5,7 @@
 <p align="center">
   <a href="RELEASE_NOTES.md"><img src="VYWO/05_GitHub/Version.svg" alt="Version: v0.1.0-alpha.1"></a>
   <a href="ROADMAP.md"><img src="VYWO/05_GitHub/Status.svg" alt="Status: Prototype"></a>
-  <a href="TESTING.md"><img src="VYWO/05_GitHub/Tests.svg" alt="Tests: 893 passed"></a>
+  <a href="TESTING.md"><img src="VYWO/05_GitHub/Tests.svg" alt="Tests: 901 passed"></a>
   <a href="LICENSE"><img src="VYWO/05_GitHub/License.svg" alt="License: MIT"></a>
 </p>
 
@@ -196,7 +196,7 @@ Keep the folders together, because the pages load their fonts, logos and styles 
 
 ## Testing
 
-The last verified full run passed all 893 tests, in both Chrome and Edge: 482 for the desktop prototype, 391 for the extension prototype and 20 for the shared language files. Tests added after that run are not included in this number. v0.1.0-alpha.1 was published with 240 tests.
+The last verified full run passed all 901 tests in both browsers: Chrome 901/901 and Edge 901/901. Of these, 483 are for the desktop prototype, 398 for the extension prototype and 20 for the shared language files. v0.1.0-alpha.1 was published with 240 tests.
 
 You need Node.js 22 or later and an installed copy of Chrome or Edge.
 

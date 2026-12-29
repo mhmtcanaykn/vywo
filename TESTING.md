@@ -1,6 +1,6 @@
 # Testing
 
-The tests check two prototypes in `VYWO/06_UI_Design`: `Desktop_App.html` and `Browser_Extension.html`, and the language files both share. There are 901 tests. The last full run was made with 893 of them, before the newest 8 were added. Paths are resolved from the `tests` folder, so the commands also work from the project root.
+The tests check two prototypes in `VYWO/06_UI_Design`: `Desktop_App.html` and `Browser_Extension.html`, and the language files both share. There are 901 tests, and all of them passed in the last full run in both Chrome and Edge. Paths are resolved from the `tests` folder, so the commands also work from the project root.
 
 ## Requirements
 
@@ -23,7 +23,7 @@ In the `tests` folder:
 
 | Command | Scope |
 | --- | --- |
-| `npm test` | Everything, 901 tests, about 12 minutes. Each browser runs the same tests. |
+| `npm test` | Everything, 901 tests, about 11 minutes in Chrome and 14 minutes in Edge. Each browser runs the same tests. |
 | `npm run test:engine` | Queue engine, 14 tests. Needs no packages or browser. |
 | `npm run test:regression` | Engine, B-01 to B-15, B-18, B-19 and B-23, 88 tests |
 | `npm run test:extension` | Browser extension prototype without the two files below that test both prototypes, 371 tests |
@@ -39,6 +39,17 @@ To run everything from the project root: `node --test --test-concurrency=1`
 
 ## Last full run
 
+28 December 2026, QA 1.14, `develop` at `d869358`, Node.js 24.12.0
+
+| Browser | Tests | Passed | Failed | Cancelled | Skipped | Duration |
+| --- | --- | --- | --- | --- | --- | --- |
+| Chrome 159.0.8154.113 | 901 | 901 | 0 | 0 | 0 | 652.164 s |
+| Edge 159.0.4402.78 | 901 | 901 | 0 | 0 | 0 | 842.100 s |
+
+The 901 tests are 483 for the desktop prototype, 398 for the browser extension prototype and 20 for the shared language files. They include the 8 tests added to `qa18.test.js` after the previous full run: 6 for the keyboard focus at 150% (B-33) and 2 for the recording of missing translations (B-34).
+
+## Previous full run
+
 27 December 2026, Windows 11, `develop` with uncommitted changes
 
 | Browser | Tests | Passed | Failed | Cancelled | Skipped |
@@ -48,18 +59,16 @@ To run everything from the project root: `node --test --test-concurrency=1`
 
 The 893 tests were 482 for the desktop prototype, 391 for the browser extension prototype and 20 for the shared language files.
 
-The full suite has not been run since `qa18.test.js` got 8 more tests: 6 for the keyboard focus at 150% (B-33) and 2 for the recording of missing translations (B-34). There is no full result for all 901 tests yet.
-
 ## Last targeted run
 
-28 December 2026, QA 1.10, after the fixes for B-33 and B-34. It covers `qa18.test.js`, `extension.test.js`, `extension-language.test.js`, `extension-states.test.js` and `i18n.test.js`, including the 8 new tests.
+28 December 2026, QA 1.10, after the fixes for B-33 and B-34. It covers `qa18.test.js`, `extension.test.js`, `extension-language.test.js`, `extension-states.test.js` and `i18n.test.js`, including the 8 tests that were new at the time.
 
 | Browser | Tests | Passed | Failed | Cancelled | Skipped |
 | --- | --- | --- | --- | --- | --- |
 | Chrome | 390 | 390 | 0 | 0 | 0 |
 | Edge | 390 | 390 | 0 | 0 | 0 |
 
-Most of these tests are also part of the full run, so the two results must not be added together.
+These tests are also part of the last full run, so the two results must not be added together.
 
 ## Languages
 

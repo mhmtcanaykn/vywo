@@ -1,10 +1,10 @@
 # VYWO roadmap
 
-**Videos You Want, Offline.** Last updated 28 December 2026.
+**Videos You Want, Offline.** Last updated 30 December 2026.
 
 VYWO brings link-based media downloads, a download queue and basic media editing together in one desktop app.
 
-**Next goal:** preparation of the v0.1.0-alpha.2 package. QA 1.10 and QA 1.11 gave a GO for this preparation only. The package has not been verified and v0.1.0-alpha.2 is not published. QA 1.11 also approved the README and the English Product Showcase. QA 1.8 gave a CONDITIONAL GO for a commit to `develop`, a GO for interface improvements and a NO-GO for the preparation of v0.1.0-alpha.2. QA 1.7 gave a GO decision for the browser extension prototype and the QA 1.6 fixes. The design of stages 06.3 to 06.5 was approved by the project owner on 27 December 2026. Stage 06.1 was completed on 27 December 2026. v0.1.0-alpha.1 was published on 26 December 2026. Stage 05 was approved on 26 December 2026. The current design is a starting point and may change in later releases. The prototype runs on sample data. A real download engine will be connected in stage 08.
+**Next goal:** preparation of the v0.1.0-alpha.2 package. The preparation is approved: QA 1.10 and QA 1.11 gave a GO for it, QA 1.13 verified the documentation corrections, and QA 1.14 passed all 901 tests in both Chrome and Edge and gave a GO for packaging. The package itself has not been verified, release approval is still pending, and v0.1.0-alpha.2 is not published. QA 1.11 also approved the README and the English Product Showcase. QA 1.8 gave a CONDITIONAL GO for a commit to `develop`, a GO for interface improvements and a NO-GO for the preparation of v0.1.0-alpha.2. QA 1.7 gave a GO decision for the browser extension prototype and the QA 1.6 fixes. The design of stages 06.3 to 06.5 was approved by the project owner on 27 December 2026. Stage 06.1 was completed on 27 December 2026. v0.1.0-alpha.1 was published on 26 December 2026. Stage 05 was approved on 26 December 2026. The current design is a starting point and may change in later releases. The prototype runs on sample data. A real download engine will be connected in stage 08.
 
 ## Stages
 
@@ -15,7 +15,7 @@ VYWO brings link-based media downloads, a download queue and basic media editing
 | 03 | GIF animation | Done |
 | 04 | Download flow prototype | Done |
 | 05 | Detailed desktop interface and user experience | Done |
-| 06 | Browser extension design | 06.1 to 06.5 done, 06.6 reviewed up to QA 1.11, alpha.2 package not verified |
+| 06 | Browser extension design | 06.1 to 06.5 done, 06.6 reviewed up to QA 1.14, alpha.2 package not verified |
 | 07 | Software architecture | Planned |
 | 08 | Python engine integration | Planned |
 | 09 | GitHub project setup | Planned |
@@ -122,11 +122,12 @@ QA 1.6 reviewed stages 06.3 to 06.5 and gave a NO-GO decision for v0.1.0-alpha.2
 - [x] README with the alpha.2 images, separate from the published v0.1.0-alpha.1
 - [x] Independent review in QA 1.11: GO for the README and the Product Showcase, CONDITIONAL GO for a commit because of B-35, GO for the preparation of alpha.2
 - [x] Correct the documentation issues B-35 to B-37
-- [ ] Independent verification of these corrections
+- [x] Independent verification of these corrections in QA 1.13: GO for a commit and for the preparation of alpha.2
 
-#### v0.1.0-alpha.2 package (not verified, not published)
+#### v0.1.0-alpha.2 package (preparation approved, package not verified, not published)
 
-- [ ] Full test run with all 901 tests. The last full run passed 893/893 in Chrome and Edge, before 8 tests were added.
+- [x] Full test run with all 901 tests in QA 1.14: Chrome 901/901, Edge 901/901, with no failed, cancelled or skipped tests
+- [x] Approval of the package preparation in QA 1.14: GO
 - [ ] Create the package and check both prototypes offline in an extracted copy
 - [ ] Release approval
 
@@ -159,13 +160,13 @@ Technology choices will be final only after the existing code and a Windows pack
 
 ## Known issues
 
-### Corrected documentation, waiting for verification
+### Corrected documentation, verified in QA 1.13
 
 Found in QA 1.11. None of them affects the prototypes.
 
-- [ ] **B-35:** The internationalization guide called all images in `docs/images` Turkish, although the alpha.2 images are in English.
-- [ ] **B-36:** The testing guide and the changelog did not separate the current number of tests from the last full run.
-- [ ] **B-37:** This roadmap was still waiting for QA 1.9.
+- [x] **B-35:** The internationalization guide called all images in `docs/images` Turkish, although the alpha.2 images are in English.
+- [x] **B-36:** The testing guide and the changelog did not separate the current number of tests from the last full run.
+- [x] **B-37:** This roadmap was still waiting for QA 1.9.
 
 ### Fixed on `develop`, verified in QA 1.9 and QA 1.10
 

@@ -23,6 +23,7 @@ The following issues were found and fixed in the browser extension prototype bef
 
 - The header of the bulk profile keeps the keyboard focus when it is opened or closed and when the theme or language changes. The same rule now covers everything that can have the focus (B-28).
 - In a narrow preview at 150%, the extension window keeps its width and scrolls sideways in its own area. No control is cut off (B-29).
+- At 150% zoom in narrow extension previews, keyboard focus now brings the focused control and its label into view (B-33).
 - Changing the theme keeps the keyboard focus and leaves an open extension window or video menu open. Before, the preview was built again (B-25).
 - A very long message scrolls in its own area and can no longer push the main buttons out of the window. The button of a message moves below a longer text (B-26).
 - All requests made without a desktop connection are kept and sent in order after reconnecting. Before, a newer request replaced the waiting one (B-20).
@@ -40,8 +41,8 @@ The following issues were found and fixed in the browser extension prototype bef
   - Duplicate check. The same unfinished download is never added twice.
   - Preview with 24 scenarios, light, dark and system themes, a side-by-side comparison and a component library.
 - Design document for the extension in `docs/BROWSER_EXTENSION_DESIGN.md`.
-- Automated tests for the extension prototype and the shared language files. The suite now has 901 tests. The last full run, on 27 December 2026, passed all 893 tests that existed then, in both Chrome and Edge: 482 for the desktop prototype, 391 for the extension prototype and 20 for the shared language files.
-- 8 tests added after that run, for the keyboard focus at 150% (B-33) and the recording of missing translations (B-34). They passed in a targeted run of 390 tests in both Chrome and Edge on 28 December 2026. The full suite has not been run with them yet.
+- Automated tests for the extension prototype and the shared language files. The suite now has 901 tests. The last full run, on 28 December 2026, passed all 901 in both Chrome and Edge: 483 for the desktop prototype, 398 for the extension prototype and 20 for the shared language files. The full run before it, on 27 December 2026, passed all 893 tests that existed then.
+- 8 tests added after the run of 27 December 2026, for the keyboard focus at 150% (B-33) and the recording of missing translations (B-34). They passed in a targeted run of 390 tests in both Chrome and Edge on 28 December 2026, and then in the full run of all 901 tests on the same day.
 - 38 regression tests for B-11 to B-15, B-18, B-19 and B-23 in both themes, and 149 tests of the desktop prototype in English and of the language setting. Another 55 cover the QA 1.8 findings, the sample data, the notifications, the side menu and the layout of the light theme in English.
 
 ### Changed
